@@ -1,5 +1,5 @@
-import { drizzle } from "drizzle-orm/d1";
 import { createRequestHandler } from "react-router";
+import { createDb } from "../app/db/client";
 
 declare module "react-router" {
   export interface AppLoadContext {
@@ -7,7 +7,7 @@ declare module "react-router" {
       env: Env;
       ctx: ExecutionContext;
     };
-    db: ReturnType<typeof drizzle>;
+    db: ReturnType<typeof createDb>;
   }
 }
 
@@ -18,7 +18,7 @@ const requestHandler = createRequestHandler(
 
 export default {
   async fetch(request, env, ctx) {
-    const db = drizzle(env.banki_brunch_db);
+    const db = createDb(env.banki_brunch_db);
 
     return requestHandler(request, {
       db,
