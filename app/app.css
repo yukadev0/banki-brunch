@@ -25,6 +25,22 @@
   --color-shadow: rgb(36 28 24 / 0.03);
 }
 
+.dark {
+  --color-bg: #14100e;
+  --color-surface: #1e1916;
+  --color-fg: #f4ede6;
+  --color-muted: #b1a398;
+  --color-accent: #e07a56;
+  --color-accent-hover: #ee8d6b;
+  --color-accent-soft: #322520;
+  --color-line: #342c27;
+  --color-success: #5cc292;
+  --color-success-soft: #1e342b;
+  --color-danger: #e57373;
+  --color-warning: #e0aa52;
+  --color-shadow: rgb(0 0 0 / 0.25);
+}
+
 @layer base {
   html {
     background-color: var(--color-bg);

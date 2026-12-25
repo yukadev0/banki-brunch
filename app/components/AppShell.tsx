@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link, NavLink } from "react-router";
 import { Coffee, Menu, Plus, Search } from "lucide-react";
+import { ThemeToggle } from "~/components/ui/ThemeToggle";
 import { cn } from "~/lib/utils";
 
 const navItems = [
@@ -44,6 +45,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           </nav>
 
           <div className="hidden items-center gap-2 md:flex">
+            <ThemeToggle />
             <label className="relative">
               <span className="sr-only">Search questions</span>
               <Search
@@ -85,6 +87,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
                   {item.label}
                 </NavLink>
               ))}
+              <div className="mt-1 border-t border-[var(--color-line)] pt-2">
+                <ThemeToggle showLabel />
+              </div>
               <Link
                 to="/questions/new"
                 className="mt-1 block rounded-lg bg-[var(--color-accent)] px-3 py-2 text-sm font-semibold text-white"
