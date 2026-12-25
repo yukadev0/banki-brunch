@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "banki-brunch",
+  "compatibility_date": "2025-04-04",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "./workers/app.ts",
+  "observability": {
+    "enabled": true,
+  },
+  "d1_databases": [
+    {
+      "binding": "banki_brunch_db",
+      "database_name": "banki-brunch-db",
+      "database_id": "eb23d79d-c6c3-4e52-ac5a-9592fb0141e7",
+      "migrations_dir": "drizzle/migrations",
+    },
+  ],
+}
