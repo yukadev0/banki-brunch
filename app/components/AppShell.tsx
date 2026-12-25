@@ -1,8 +1,14 @@
 import type { ReactNode } from "react";
-import { Link, NavLink } from "react-router";
+import { Form, Link, NavLink } from "react-router";
 import { Coffee, Menu, Plus, Search } from "lucide-react";
 import { ThemeToggle } from "~/components/ui/ThemeToggle";
 import { cn } from "~/lib/utils";
+
+export type ShellUser = {
+  id: string;
+  name: string;
+  email: string;
+};
 
 const navItems = [
   { to: "/", label: "Questions", end: true },
@@ -10,7 +16,13 @@ const navItems = [
   { to: "/brunch-room", label: "Brunch Room" },
 ];
 
-export default function AppShell({ children }: { children: ReactNode }) {
+export default function AppShell({
+  children,
+  user,
+}: {
+  children: ReactNode;
+  user?: ShellUser | null;
+}) {
   return (
     <div className="min-h-screen bg-[var(--color-bg)]">
       <header className="sticky top-0 z-20 border-b border-[var(--color-line)] bg-[var(--color-bg)]/95 backdrop-blur">
@@ -46,20 +58,23 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
           <div className="hidden items-center gap-2 md:flex">
             <ThemeToggle />
-            <label className="relative">
-              <span className="sr-only">Search questions</span>
-              <Search
-                size={16}
-                strokeWidth={1.75}
-                aria-hidden="true"
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)]"
-              />
-              <input
-                type="search"
-                placeholder="Search..."
-                className="w-44 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] py-2 pl-9 pr-3 text-sm placeholder:text-[var(--color-muted)] focus:border-[var(--color-accent)] focus:outline-none"
-              />
-            </label>
+            <Form method="get" action="/" role="search">
+              <label className="relative">
+                <span className="sr-only">Search questions</span>
+                <Search
+                  size={16}
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)]"
+                />
+                <input
+                  type="search"
+                  name="q"
+                  placeholder="Search..."
+                  className="w-40 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] py-2 pl-9 pr-3 text-sm placeholder:text-[var(--color-muted)] focus:border-[var(--color-accent)] focus:outline-none"
+                />
+              </label>
+            </Form>
             <Link
               to="/questions/new"
               className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--color-accent)] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[var(--color-accent-hover)]"
@@ -67,6 +82,31 @@ export default function AppShell({ children }: { children: ReactNode }) {
               <Plus size={15} strokeWidth={2} aria-hidden="true" />
               Ask a Question
             </Link>
+            {user ? (
+              <div className="flex items-center gap-2 border-l border-[var(--color-line)] pl-2">
+                <span
+                  title={user.email}
+                  className="max-w-[100px] truncate text-xs font-medium text-[var(--color-fg)]"
+                >
+                  {user.name}
+                </span>
+                <Form method="post" action="/logout">
+                  <button
+                    type="submit"
+                    className="rounded-lg px-2 py-1.5 text-xs font-medium text-[var(--color-muted)] transition hover:bg-[var(--color-accent-soft)] hover:text-[var(--color-fg)]"
+                  >
+                    Sign out
+                  </button>
+                </Form>
+              </div>
+            ) : (
+              <Link
+                to="/login"
+                className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-[var(--color-muted)] transition hover:bg-[var(--color-accent-soft)] hover:text-[var(--color-fg)]"
+              >
+                Sign in
+              </Link>
+            )}
           </div>
 
           <details className="md:hidden">
@@ -96,6 +136,30 @@ export default function AppShell({ children }: { children: ReactNode }) {
               >
                 Ask a Question
               </Link>
+              <div className="mt-1 border-t border-[var(--color-line)] pt-2">
+                {user ? (
+                  <>
+                    <p className="px-3 py-1 text-xs text-[var(--color-muted)]">
+                      {user.name}
+                    </p>
+                    <Form method="post" action="/logout">
+                      <button
+                        type="submit"
+                        className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-[var(--color-fg)] hover:bg-[var(--color-accent-soft)]"
+                      >
+                        Sign out
+                      </button>
+                    </Form>
+                  </>
+                ) : (
+                  <Link
+                    to="/login"
+                    className="block rounded-lg px-3 py-2 text-sm font-medium text-[var(--color-fg)] hover:bg-[var(--color-accent-soft)]"
+                  >
+                    Sign in
+                  </Link>
+                )}
+              </div>
             </div>
           </details>
         </div>

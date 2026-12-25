@@ -6,14 +6,25 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useRouteLoaderData,
 } from "react-router";
 
 import type { Route } from "./+types/root";
 import AppShell from "./components/AppShell";
+import { getSession } from "./lib/auth.helper";
 import { THEME_INIT_SCRIPT, THEME_STORAGE_KEY, setTheme } from "./lib/theme";
 import "./app.css";
 
 export const links: Route.LinksFunction = () => [];
+
+export async function loader({ request, context }: Route.LoaderArgs) {
+  const session = await getSession(context, request);
+  return {
+    user: session
+      ? { id: session.user.id, name: session.user.name, email: session.user.email }
+      : null,
+  };
+}
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -45,8 +56,10 @@ export default function App() {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
+  const { user } = useRouteLoaderData<typeof loader>("root") ?? { user: null };
+
   return (
-    <AppShell>
+    <AppShell user={user}>
       <Outlet />
     </AppShell>
   );
