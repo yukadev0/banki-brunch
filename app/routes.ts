@@ -9,6 +9,7 @@ export default [
   route("tags/:slug", "routes/tags.$slug.tsx"),
   route("api/vote", "routes/api.vote.tsx"),
   route("brunch-room", "routes/brunch-room.tsx"),
+  route("profile", "routes/profile.tsx"),
   route("login", "routes/login.tsx"),
   route("logout", "routes/logout.tsx"),
   route("api/auth/*", "routes/api.auth.$.tsx"),

@@ -1,6 +1,6 @@
 import { eq, sql } from "drizzle-orm";
 import type { Database } from "~/db/client";
-import { answer, user } from "~/db/schemas";
+import { answer, question, user } from "~/db/schemas";
 
 export type AnswerListItem = {
   id: string;
@@ -104,7 +104,32 @@ export class AnswerRepository {
   async setAccepted(id: string, accepted: boolean): Promise<void> {
     await this.db.update(answer).set({ isAccepted: accepted }).where(eq(answer.id, id));
   }
+
+  async findByAuthorId(authorId: string): Promise<ProfileAnswer[]> {
+    return this.db
+      .select({
+        id: answer.id,
+        questionId: answer.questionId,
+        questionTitle: question.title,
+        body: answer.body,
+        isAccepted: answer.isAccepted,
+        createdAt: answer.createdAt,
+      })
+      .from(answer)
+      .innerJoin(question, eq(answer.questionId, question.id))
+      .where(eq(answer.authorId, authorId))
+      .orderBy(sql`"answer"."created_at" desc`);
+  }
 }
+
+export type ProfileAnswer = {
+  id: string;
+  questionId: string;
+  questionTitle: string;
+  body: string;
+  isAccepted: boolean;
+  createdAt: Date;
+};
 
 export function toVoteValue(value: number): -1 | 0 | 1 {
   return value > 0 ? 1 : value < 0 ? -1 : 0;

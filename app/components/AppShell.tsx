@@ -92,12 +92,13 @@ export default function AppShell({
                     referrerPolicy="no-referrer"
                   />
                 )}
-                <span
-                  title={user.name}
-                  className="max-w-[100px] truncate text-xs font-medium text-[var(--color-fg)]"
+                <Link
+                  to="/profile"
+                  title="Your profile"
+                  className="max-w-[100px] truncate rounded-lg px-1.5 py-1 text-xs font-medium text-[var(--color-fg)] transition hover:bg-[var(--color-accent-soft)] hover:text-[var(--color-accent-hover)]"
                 >
                   {user.name}
-                </span>
+                </Link>
                 <Form method="post" action="/logout">
                   <button
                     type="submit"
@@ -147,9 +148,12 @@ export default function AppShell({
               <div className="mt-1 border-t border-[var(--color-line)] pt-2">
                 {user ? (
                   <>
-                    <p className="px-3 py-1 text-xs text-[var(--color-muted)]">
-                      {user.name}
-                    </p>
+                    <Link
+                      to="/profile"
+                      className="block rounded-lg px-3 py-2 text-sm font-medium text-[var(--color-fg)] hover:bg-[var(--color-accent-soft)]"
+                    >
+                      {user.name} · Profile
+                    </Link>
                     <Form method="post" action="/logout">
                       <button
                         type="submit"
