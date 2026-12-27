@@ -1,7 +1,11 @@
 import { AppError } from "./result";
 
-export function errorResponse(error: AppError): Response {
-  return new Response(error.message, { status: error.status });
+export function errorStatus(error: Error): number {
+  return error instanceof AppError ? error.status : 500;
+}
+
+export function errorResponse(error: Error): Response {
+  return new Response(error.message, { status: errorStatus(error) });
 }
 
 export function safeRedirectPath(value: string | null | undefined, fallback = "/"): string {
