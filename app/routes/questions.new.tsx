@@ -14,6 +14,12 @@ type ActionData = {
   values: { title: string; body: string; tags: string };
 };
 
+export async function loader({ request, context }: Route.LoaderArgs) {
+  const session = await getSession(context, request);
+  if (!session) return redirect("/login?redirectTo=/questions/new");
+  return null;
+}
+
 export async function action({ request, context }: Route.ActionArgs): Promise<ActionData | Response> {
   const session = await getSession(context, request);
   if (!session) return redirect("/login");

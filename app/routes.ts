@@ -10,7 +10,6 @@ export default [
   route("api/vote", "routes/api.vote.tsx"),
   route("brunch-room", "routes/brunch-room.tsx"),
   route("login", "routes/login.tsx"),
-  route("register", "routes/register.tsx"),
   route("logout", "routes/logout.tsx"),
   route("api/auth/*", "routes/api.auth.$.tsx"),
   route("*", "routes/not-found.tsx"),

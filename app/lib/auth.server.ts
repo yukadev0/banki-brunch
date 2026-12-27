@@ -10,10 +10,20 @@ export function createAuth(env: Env) {
     baseURL,
     secret: env.BETTER_AUTH_SECRET,
     trustedOrigins: [baseURL],
-    emailAndPassword: {
-      enabled: true,
-      minPasswordLength: 8,
-      maxPasswordLength: 128,
+    socialProviders: {
+      discord: {
+        clientId: env.DISCORD_CLIENT_ID,
+        clientSecret: env.DISCORD_CLIENT_SECRET,
+        // Discord's default prompt=none skips the consent screen, which fails
+        // for first-time users who have not authorized the OAuth app yet.
+        prompt: "consent",
+        // Discord returns email: null for phone-only accounts. Better Auth
+        // requires an email on every user, so fall back to a non-routable
+        // placeholder derived from the Discord snowflake ID.
+        mapProfileToUser: (profile) => ({
+          email: profile.email ?? `${profile.id}@discord.placeholder.invalid`,
+        }),
+      },
     },
     user: {
       additionalFields: {

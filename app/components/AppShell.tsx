@@ -7,7 +7,7 @@ import { cn } from "~/lib/utils";
 export type ShellUser = {
   id: string;
   name: string;
-  email: string;
+  image?: string | null;
 };
 
 const navItems = [
@@ -84,8 +84,16 @@ export default function AppShell({
             </Link>
             {user ? (
               <div className="flex items-center gap-2 border-l border-[var(--color-line)] pl-2">
+                {user.image && (
+                  <img
+                    src={user.image}
+                    alt=""
+                    className="h-6 w-6 rounded-full object-cover"
+                    referrerPolicy="no-referrer"
+                  />
+                )}
                 <span
-                  title={user.email}
+                  title={user.name}
                   className="max-w-[100px] truncate text-xs font-medium text-[var(--color-fg)]"
                 >
                   {user.name}

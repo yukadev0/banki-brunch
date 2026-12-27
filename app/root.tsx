@@ -21,7 +21,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const session = await getSession(context, request);
   return {
     user: session
-      ? { id: session.user.id, name: session.user.name, email: session.user.email }
+      ? { id: session.user.id, name: session.user.name, image: session.user.image }
       : null,
   };
 }
