@@ -22,6 +22,22 @@ export const answerSchema = z.object({
     .max(10_000, "Answer is too long."),
 });
 
+export const roomQuestionSchema = z.object({
+  body: z
+    .string()
+    .trim()
+    .min(10, "Question must be at least 10 characters.")
+    .max(2_000, "Question is too long."),
+});
+
+export const roomHintSchema = z.object({
+  body: z
+    .string()
+    .trim()
+    .min(4, "Hint must be at least 4 characters.")
+    .max(1_000, "Hint is too long."),
+});
+
 export function fieldErrors(error: z.ZodError): Record<string, string> {
   const result: Record<string, string> = {};
   for (const issue of error.issues) {
