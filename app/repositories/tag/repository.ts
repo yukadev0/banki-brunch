@@ -29,7 +29,7 @@ export class TagRepository {
         name: tag.name,
         slug: tag.slug,
         description: tag.description,
-        questionCount: sql<number>`(select count(*) from question_tag qt where qt.tag_id = ${tag.id})`,
+        questionCount: sql<number>`(select count(*) from question_tag qt where qt.tag_id = "tag".id) as "questionCount"`,
       })
       .from(tag)
       .orderBy(sql`questionCount desc`, tag.name);
@@ -42,7 +42,7 @@ export class TagRepository {
         name: tag.name,
         slug: tag.slug,
         description: tag.description,
-        questionCount: sql<number>`(select count(*) from question_tag qt where qt.tag_id = ${tag.id})`,
+        questionCount: sql<number>`(select count(*) from question_tag qt where qt.tag_id = "tag".id) as "questionCount"`,
       })
       .from(tag)
       .where(eq(tag.slug, slug))

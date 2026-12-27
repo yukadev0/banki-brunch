@@ -40,19 +40,19 @@ export class QuestionRepository {
       conditions.push(sql`(${question.title} like ${pattern} or ${question.body} like ${pattern})`);
     }
     if (options.filter === "unanswered") {
-      conditions.push(sql`(select count(*) from answer a where a.question_id = ${question.id}) = 0`);
+      conditions.push(sql`(select count(*) from answer a where a.question_id = "question".id) = 0`);
     }
     if (options.filter === "solved") {
-      conditions.push(sql`${question.solvedAnswerId} is not null`);
+      conditions.push(sql`"question".solved_answer_id is not null`);
     }
     if (options.tagSlug) {
       const ids = await this.tags.getQuestionIdsForSlug(options.tagSlug);
       if (ids.length === 0) return [];
-      conditions.push(sql`${question.id} in (${sql.join(ids.map((id) => sql`${id}`), sql`, `)})`);
+      conditions.push(sql`"question".id in (${sql.join(ids.map((id) => sql`${id}`), sql`, `)})`);
     }
 
-    const voteScore = sql<number>`(select coalesce(sum(v.value), 0) from vote v where v.target_type = 'question' and v.target_id = ${question.id})`;
-    const answerCount = sql<number>`(select count(*) from answer a where a.question_id = ${question.id})`;
+    const voteScore = sql<number>`(select coalesce(sum(v.value), 0) from vote v where v.target_type = 'question' and v.target_id = "question".id)`;
+    const answerCount = sql<number>`(select count(*) from answer a where a.question_id = "question".id)`;
 
     const orderBy =
       options.filter === "most_voted" ? desc(voteScore) : desc(question.createdAt);
@@ -83,8 +83,8 @@ export class QuestionRepository {
   }
 
   async findById(id: string): Promise<QuestionDetail | null> {
-    const voteScore = sql<number>`(select coalesce(sum(v.value), 0) from vote v where v.target_type = 'question' and v.target_id = ${question.id})`;
-    const answerCount = sql<number>`(select count(*) from answer a where a.question_id = ${question.id})`;
+    const voteScore = sql<number>`(select coalesce(sum(v.value), 0) from vote v where v.target_type = 'question' and v.target_id = "question".id)`;
+    const answerCount = sql<number>`(select count(*) from answer a where a.question_id = "question".id)`;
 
     const rows = await this.db
       .select({

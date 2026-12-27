@@ -25,9 +25,9 @@ export class AnswerRepository {
   constructor(private readonly db: Database) {}
 
   async findByQuestionId(questionId: string, viewerId?: string): Promise<AnswerListItem[]> {
-    const voteScore = sql<number>`(select coalesce(sum(v.value), 0) from vote v where v.target_type = 'answer' and v.target_id = ${answer.id})`;
+    const voteScore = sql<number>`(select coalesce(sum(v.value), 0) from vote v where v.target_type = 'answer' and v.target_id = "answer".id)`;
     const viewerVote = viewerId
-      ? sql<number>`(select coalesce(sum(v.value), 0) from vote v where v.target_type = 'answer' and v.target_id = ${answer.id} and v.user_id = ${viewerId})`
+      ? sql<number>`(select coalesce(sum(v.value), 0) from vote v where v.target_type = 'answer' and v.target_id = "answer".id and v.user_id = ${viewerId})`
       : sql<number>`0`;
 
     const rows = await this.db
@@ -52,9 +52,9 @@ export class AnswerRepository {
   }
 
   async findById(id: string, viewerId?: string): Promise<AnswerListItem | null> {
-    const voteScore = sql<number>`(select coalesce(sum(v.value), 0) from vote v where v.target_type = 'answer' and v.target_id = ${answer.id})`;
+    const voteScore = sql<number>`(select coalesce(sum(v.value), 0) from vote v where v.target_type = 'answer' and v.target_id = "answer".id)`;
     const viewerVote = viewerId
-      ? sql<number>`(select coalesce(sum(v.value), 0) from vote v where v.target_type = 'answer' and v.target_id = ${answer.id} and v.user_id = ${viewerId})`
+      ? sql<number>`(select coalesce(sum(v.value), 0) from vote v where v.target_type = 'answer' and v.target_id = "answer".id and v.user_id = ${viewerId})`
       : sql<number>`0`;
 
     const rows = await this.db
