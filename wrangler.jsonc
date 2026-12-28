@@ -4,6 +4,17 @@
   "compatibility_date": "2025-04-04",
   "compatibility_flags": ["nodejs_compat"],
   "main": "./workers/app.ts",
+  "vars": {
+    "BETTER_AUTH_URL": "https://banki-brunch.yusufcankaya21.workers.dev"
+  },
+  // The previous Worker used a Durable Object named BrunchRoom. The rebuilt
+  // Brunch Room uses D1 + polling, so retire the legacy DO namespace.
+  "exports": {
+    "BrunchRoom": {
+      "type": "durable-object",
+      "state": "deleted"
+    }
+  },
   "observability": {
     "enabled": true,
   },
