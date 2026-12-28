@@ -6,11 +6,11 @@ import type { QuestionListItem } from "~/repositories/question/types";
 
 export function QuestionCard({ question }: { question: QuestionListItem }) {
   return (
-    <article className="card-surface p-5 transition-colors hover:border-[var(--color-accent)]">
+    <article className="card-surface p-5 transition-colors hover:border-accent">
       <div className="flex items-start justify-between gap-3">
         <Link
           to={`/questions/${question.id}`}
-          className="font-display text-lg font-semibold leading-snug hover:text-[var(--color-accent-hover)]"
+          className="font-display text-lg font-semibold leading-snug hover:text-accent-hover"
         >
           {question.title}
         </Link>
@@ -22,7 +22,7 @@ export function QuestionCard({ question }: { question: QuestionListItem }) {
         )}
       </div>
 
-      <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[var(--color-muted)]">
+      <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">
         {question.body}
       </p>
 
@@ -36,9 +36,9 @@ export function QuestionCard({ question }: { question: QuestionListItem }) {
         </div>
       )}
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-line)] pt-3 text-xs text-[var(--color-muted)]">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3 text-xs text-muted">
         <span>
-          Asked by <strong className="font-medium text-[var(--color-fg)]">{question.authorName}</strong>
+          Asked by <strong className="font-medium text-fg">{question.authorName}</strong>
           {" · "}
           {formatDate(question.createdAt)}
         </span>

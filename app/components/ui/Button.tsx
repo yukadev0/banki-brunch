@@ -13,13 +13,13 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)] border border-transparent",
+    "bg-accent text-white hover:bg-accent-hover border border-transparent",
   secondary:
-    "bg-[var(--color-surface)] text-[var(--color-fg)] border border-[var(--color-line)] hover:bg-[var(--color-accent-soft)]",
+    "bg-surface text-fg border border-line hover:bg-accent-soft",
   ghost:
-    "bg-transparent text-[var(--color-muted)] border border-transparent hover:bg-[var(--color-accent-soft)] hover:text-[var(--color-fg)]",
+    "bg-transparent text-muted border border-transparent hover:bg-accent-soft hover:text-fg",
   danger:
-    "bg-[var(--color-danger)] text-white border border-transparent hover:opacity-90",
+    "bg-danger text-white border border-transparent hover:opacity-90",
 };
 
 const sizes: Record<Size, string> = {

@@ -49,7 +49,7 @@ export function VoteControl({
       <Link
         to="/login"
         title="Sign in to vote"
-        className="inline-flex flex-col items-center gap-0.5 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] px-2 py-1.5 text-xs font-semibold text-[var(--color-muted)] hover:text-[var(--color-accent-hover)]"
+        className="inline-flex flex-col items-center gap-0.5 rounded-xl border border-line bg-surface px-2 py-1.5 text-xs font-semibold text-muted hover:text-accent-hover"
       >
         <ChevronUp size={16} strokeWidth={2} aria-hidden="true" />
         <span>{shownScore}</span>
@@ -67,8 +67,8 @@ export function VoteControl({
         aria-label="Upvote"
         aria-pressed={shownVote === 1}
         className={cn(
-          "rounded-lg p-1 transition-colors hover:bg-[var(--color-accent-soft)]",
-          shownVote === 1 ? "text-[var(--color-accent)]" : "text-[var(--color-muted)]",
+          "rounded-lg p-1 transition-colors hover:bg-accent-soft",
+          shownVote === 1 ? "text-accent" : "text-muted",
         )}
       >
         <ChevronUp size={18} strokeWidth={2} aria-hidden="true" />
@@ -81,14 +81,14 @@ export function VoteControl({
         aria-label="Downvote"
         aria-pressed={shownVote === -1}
         className={cn(
-          "rounded-lg p-1 transition-colors hover:bg-[var(--color-accent-soft)]",
-          shownVote === -1 ? "text-[var(--color-danger)]" : "text-[var(--color-muted)]",
+          "rounded-lg p-1 transition-colors hover:bg-accent-soft",
+          shownVote === -1 ? "text-danger" : "text-muted",
         )}
       >
         <ChevronDown size={18} strokeWidth={2} aria-hidden="true" />
       </button>
       {fetcher.data?.error && (
-        <span role="alert" className="text-[10px] text-[var(--color-danger)]">
+        <span role="alert" className="text-[10px] text-danger">
           {fetcher.data.error}
         </span>
       )}

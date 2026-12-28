@@ -25,7 +25,7 @@ export function QuestionList({
   return (
     <>
       {error && (
-        <div role="alert" className="card-surface mt-5 p-5 text-sm text-[var(--color-danger)]">
+        <div role="alert" className="card-surface mt-5 p-5 text-sm text-danger">
           {error}
         </div>
       )}
@@ -41,7 +41,7 @@ export function QuestionList({
             action={
               <Link
                 to={signedIn ? "/questions/new" : "/login"}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-accent)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--color-accent-hover)]"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-hover"
               >
                 {empty?.actionLabel ?? "Ask the first question"}
                 {(empty?.showArrow ?? true) && (

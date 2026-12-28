@@ -8,9 +8,9 @@ type BadgeProps = {
 };
 
 const tones = {
-  default: "bg-[var(--color-bg)] text-[var(--color-muted)] border-[var(--color-line)]",
-  accent: "bg-[var(--color-accent-soft)] text-[var(--color-accent-hover)] border-transparent",
-  success: "bg-[var(--color-success-soft)] text-[var(--color-success)] border-transparent",
+  default: "bg-bg text-muted border-line",
+  accent: "bg-accent-soft text-accent-hover border-transparent",
+  success: "bg-success-soft text-success border-transparent",
 };
 
 export function Badge({ children, tone = "default", className }: BadgeProps) {

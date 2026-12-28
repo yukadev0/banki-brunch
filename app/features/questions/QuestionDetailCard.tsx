@@ -48,8 +48,8 @@ export function QuestionDetailCard({
           <h1 className="mt-3 font-display text-2xl font-bold leading-snug sm:text-3xl">
             {question.title}
           </h1>
-          <p className="mt-2 text-xs text-[var(--color-muted)]">
-            Asked by <strong className="font-medium text-[var(--color-fg)]">{question.authorName}</strong>
+          <p className="mt-2 text-xs text-muted">
+            Asked by <strong className="font-medium text-fg">{question.authorName}</strong>
             {" · "}
             {formatDate(question.createdAt)}
           </p>
@@ -58,10 +58,10 @@ export function QuestionDetailCard({
           </div>
 
           {canEdit && (
-            <div className="mt-6 flex items-center gap-3 border-t border-[var(--color-line)] pt-4">
+            <div className="mt-6 flex items-center gap-3 border-t border-line pt-4">
               <Link
                 to={`/questions/${question.id}/edit`}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-muted)] hover:text-[var(--color-accent-hover)]"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-accent-hover"
               >
                 <Pencil size={13} aria-hidden="true" />
                 Edit
@@ -73,7 +73,7 @@ export function QuestionDetailCard({
                   onClick={(e) => {
                     if (!confirm("Delete this question and all its answers?")) e.preventDefault();
                   }}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-muted)] hover:text-[var(--color-danger)]"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-danger"
                 >
                   <Trash2 size={13} aria-hidden="true" />
                   Delete

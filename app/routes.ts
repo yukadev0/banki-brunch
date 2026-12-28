@@ -1,17 +1,33 @@
-import { type RouteConfig, index, route } from "@react-router/dev/routes";
+import {
+  type RouteConfig,
+  index,
+  prefix,
+  route,
+} from "@react-router/dev/routes";
 
 export default [
   index("routes/home.tsx"),
-  route("questions/new", "routes/questions.new.tsx"),
-  route("questions/:id", "routes/questions.$id.tsx"),
-  route("questions/:id/edit", "routes/questions.$id.edit.tsx"),
-  route("tags", "routes/tags.tsx"),
-  route("tags/:slug", "routes/tags.$slug.tsx"),
-  route("api/vote", "routes/api.vote.tsx"),
+
   route("brunch-room", "routes/brunch-room.tsx"),
   route("profile", "routes/profile.tsx"),
   route("login", "routes/login.tsx"),
   route("logout", "routes/logout.tsx"),
-  route("api/auth/*", "routes/api.auth.$.tsx"),
+
+  ...prefix("questions", [
+    route("new", "routes/questions.new.tsx"),
+    route(":id", "routes/questions.$id.tsx"),
+    route(":id/edit", "routes/questions.$id.edit.tsx"),
+  ]),
+
+  ...prefix("tags", [
+    index("routes/tags.tsx"),
+    route(":slug", "routes/tags.$slug.tsx"),
+  ]),
+
+  ...prefix("api", [
+    route("vote", "routes/api.vote.tsx"),
+    route("auth/*", "routes/api.auth.$.tsx"),
+  ]),
+
   route("*", "routes/not-found.tsx"),
 ] satisfies RouteConfig;

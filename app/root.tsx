@@ -84,18 +84,18 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   return (
     <main className="mx-auto max-w-[1120px] px-5 py-16">
       <div className="card-surface mx-auto max-w-lg p-8 text-center">
-        <p className="font-display text-3xl font-bold text-[var(--color-accent)]">
+        <p className="font-display text-3xl font-bold text-accent">
           {message}
         </p>
-        <p className="mt-3 text-sm text-[var(--color-muted)]">{details}</p>
+        <p className="mt-3 text-sm text-muted">{details}</p>
         <a
           href="/"
-          className="mt-6 inline-flex items-center rounded-xl bg-[var(--color-accent)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--color-accent-hover)]"
+          className="mt-6 inline-flex items-center rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-hover"
         >
           Back to questions
         </a>
         {stack && (
-          <pre className="mt-6 overflow-x-auto rounded-lg bg-[var(--color-bg)] p-4 text-left text-xs text-[var(--color-muted)]">
+          <pre className="mt-6 overflow-x-auto rounded-lg bg-bg p-4 text-left text-xs text-muted">
             <code>{stack}</code>
           </pre>
         )}

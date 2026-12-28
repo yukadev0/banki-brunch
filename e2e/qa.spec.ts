@@ -9,10 +9,12 @@ test("public browsing, theme switcher and Discord-only sign-in", async ({ page }
 
   const toggle = page.getByRole("button", { name: /switch to light theme|switch to dark theme/i }).first();
   const before = await page.evaluate(() => document.documentElement.classList.contains("dark"));
-  await toggle.click();
-  await expect
-    .poll(() => page.evaluate(() => document.documentElement.classList.contains("dark")))
-    .toBe(!before);
+  // Retry only while unchanged so a click before hydration does not flake or double-toggle.
+  await expect(async () => {
+    const current = await page.evaluate(() => document.documentElement.classList.contains("dark"));
+    if (current === before) await toggle.click();
+    expect(await page.evaluate(() => document.documentElement.classList.contains("dark"))).toBe(!before);
+  }).toPass();
 
   await page.goto("/tags");
   await expect(page.getByRole("heading", { name: /Tags/i })).toBeVisible();

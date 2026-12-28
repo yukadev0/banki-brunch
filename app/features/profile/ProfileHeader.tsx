@@ -20,16 +20,16 @@ export function ProfileHeader({ user }: ProfileHeaderProps) {
             referrerPolicy="no-referrer"
           />
         ) : (
-          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--color-accent)] font-display text-2xl font-bold text-white">
+          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-accent font-display text-2xl font-bold text-white">
             {user.name.slice(0, 1).toUpperCase()}
           </span>
         )}
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-accent)]">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">
             Your workspace
           </p>
           <h1 className="mt-0.5 font-display text-2xl font-bold">{user.name}</h1>
-          <p className="mt-0.5 text-sm text-[var(--color-muted)]">{user.email}</p>
+          <p className="mt-0.5 text-sm text-muted">{user.email}</p>
         </div>
       </div>
       <SignOutButton />

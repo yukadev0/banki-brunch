@@ -1,20 +1,29 @@
 import { Link, redirect, useActionData, useLoaderData } from "react-router";
-import type { Route } from "./+types/questions.$id";
+import { AnswerForm } from "~/features/answers/AnswerForm";
+import { AnswerList } from "~/features/answers/AnswerList";
+import { QuestionDetailCard } from "~/features/questions/QuestionDetailCard";
+import { QuestionMetaPanel } from "~/features/questions/QuestionMetaPanel";
 import { getSession } from "~/lib/auth.helper";
 import { errorResponse } from "~/lib/http";
 import { canModify } from "~/lib/permissions";
 import { answerSchema, fieldErrors } from "~/lib/validation";
-import { repos, questionDeps } from "~/services/deps";
-import { acceptAnswer, createAnswer, deleteAnswer, updateAnswer } from "~/services/answer.service";
+import {
+  acceptAnswer,
+  createAnswer,
+  deleteAnswer,
+  updateAnswer,
+} from "~/services/answer.service";
+import { questionDeps, repos } from "~/services/deps";
 import { deleteQuestion, getQuestion } from "~/services/question.service";
-import { QuestionDetailCard } from "~/features/questions/QuestionDetailCard";
-import { QuestionMetaPanel } from "~/features/questions/QuestionMetaPanel";
-import { AnswerList } from "~/features/answers/AnswerList";
-import { AnswerForm } from "~/features/answers/AnswerForm";
+import type { Route } from "./+types/questions.$id";
 
-export function meta({ data }: Route.MetaArgs) {
+export function meta({ loaderData }: Route.MetaArgs) {
   return [
-    { title: data ? `${data.question.title} — Banki Brunch` : "Question — Banki Brunch" },
+    {
+      title: loaderData
+        ? `${loaderData.question.title} — Banki Brunch`
+        : "Question — Banki Brunch",
+    },
   ];
 }
 
@@ -26,7 +35,9 @@ export async function loader({ params, request, context }: Route.LoaderArgs) {
 
   const [answers, viewerVote] = await Promise.all([
     r.answers.findByQuestionId(params.id, session?.user.id),
-    session ? r.votes.getViewerVote(session.user.id, "question", params.id) : Promise.resolve(0),
+    session
+      ? r.votes.getViewerVote(session.user.id, "question", params.id)
+      : Promise.resolve(0),
   ]);
 
   const actor = session?.user ?? null;
@@ -42,7 +53,11 @@ export async function loader({ params, request, context }: Route.LoaderArgs) {
 
 type ActionData = { errors: Record<string, string> };
 
-export async function action({ params, request, context }: Route.ActionArgs): Promise<ActionData | Response> {
+export async function action({
+  params,
+  request,
+  context,
+}: Route.ActionArgs): Promise<ActionData | Response> {
   const session = await getSession(context, request);
   if (!session) return redirect(`/login?redirectTo=/questions/${params.id}`);
 
@@ -101,7 +116,11 @@ export async function action({ params, request, context }: Route.ActionArgs): Pr
   }
 
   if (intent === "delete-question") {
-    const result = await deleteQuestion(questionDeps(context), actor, params.id);
+    const result = await deleteQuestion(
+      questionDeps(context),
+      actor,
+      params.id,
+    );
     if (!result.ok) throw errorResponse(result.error);
     return redirect("/");
   }
@@ -119,7 +138,7 @@ export default function QuestionDetail() {
       <div>
         <Link
           to="/"
-          className="text-xs font-medium text-[var(--color-muted)] hover:text-[var(--color-accent-hover)]"
+          className="text-xs font-medium text-muted hover:text-accent-hover"
         >
           ← Back to questions
         </Link>

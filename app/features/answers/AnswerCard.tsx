@@ -22,7 +22,7 @@ export function AnswerCard({
     <article
       className={
         answer.isAccepted
-          ? "card-surface border-[var(--color-success)] p-5"
+          ? "card-surface border-success p-5"
           : "card-surface p-5"
       }
     >
@@ -36,8 +36,8 @@ export function AnswerCard({
         />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--color-muted)]">
-              <strong className="font-medium text-[var(--color-fg)]">{answer.authorName}</strong>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+              <strong className="font-medium text-fg">{answer.authorName}</strong>
               <span>· {formatDate(answer.createdAt)}</span>
               {answer.isAccepted && (
                 <Badge tone="success">
@@ -56,7 +56,7 @@ export function AnswerCard({
                 />
                 <button
                   type="submit"
-                  className="text-xs font-semibold text-[var(--color-accent-hover)] hover:underline"
+                  className="text-xs font-semibold text-accent-hover hover:underline"
                 >
                   {answer.isAccepted ? "Unmark solved" : "Mark as solved"}
                 </button>
@@ -67,7 +67,7 @@ export function AnswerCard({
             {answer.body}
           </div>
           {canEditAnswer && (
-            <div className="mt-4 flex items-center gap-3 border-t border-[var(--color-line)] pt-3">
+            <div className="mt-4 flex items-center gap-3 border-t border-line pt-3">
               <Form method="post">
                 <input type="hidden" name="intent" value="delete-answer" />
                 <input type="hidden" name="answerId" value={answer.id} />
@@ -76,7 +76,7 @@ export function AnswerCard({
                   onClick={(e) => {
                     if (!confirm("Delete this answer?")) e.preventDefault();
                   }}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-muted)] hover:text-[var(--color-danger)]"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-danger"
                 >
                   <Trash2 size={13} aria-hidden="true" />
                   Delete

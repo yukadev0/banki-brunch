@@ -21,7 +21,7 @@ export function ThemeToggle({ className, showLabel = false }: ThemeToggleProps) 
       aria-pressed={isDark}
       title={label}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] text-[var(--color-muted)] transition-colors hover:bg-[var(--color-accent-soft)] hover:text-[var(--color-fg)]",
+        "inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-surface text-muted transition-colors hover:bg-accent-soft hover:text-fg",
         showLabel ? "w-full px-3 py-2 text-sm font-medium" : "h-9 w-9",
         className,
       )}

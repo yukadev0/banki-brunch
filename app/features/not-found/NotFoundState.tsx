@@ -9,7 +9,7 @@ export function NotFoundState() {
       action={
         <Link
           to="/"
-          className="inline-flex items-center rounded-xl bg-[var(--color-accent)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--color-accent-hover)]"
+          className="inline-flex items-center rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-hover"
         >
           Back to questions
         </Link>

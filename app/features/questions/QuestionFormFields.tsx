@@ -46,7 +46,7 @@ export function QuestionFormFields({ values, errors }: QuestionFormFieldsProps) 
 
       <div>
         <label htmlFor="tags" className="mb-1.5 block text-sm font-medium">
-          Tags <span className="font-normal text-[var(--color-muted)]">(comma-separated, up to 5)</span>
+          Tags <span className="font-normal text-muted">(comma-separated, up to 5)</span>
         </label>
         <Input
           id="tags"
@@ -59,7 +59,7 @@ export function QuestionFormFields({ values, errors }: QuestionFormFieldsProps) 
       </div>
 
       {errors.form && (
-        <p role="alert" className="text-sm text-[var(--color-danger)]">
+        <p role="alert" className="text-sm text-danger">
           {errors.form}
         </p>
       )}

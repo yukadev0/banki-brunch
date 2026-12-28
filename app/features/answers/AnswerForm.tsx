@@ -12,12 +12,12 @@ export function AnswerForm({ questionId, signedIn, errors }: AnswerFormProps) {
   if (!signedIn) {
     return (
       <div className="card-surface flex flex-wrap items-center justify-between gap-3 p-5">
-        <p className="text-sm text-[var(--color-muted)]">
+        <p className="text-sm text-muted">
           Sign in to post an answer and join the conversation.
         </p>
         <Link
           to={`/login?redirectTo=/questions/${questionId}`}
-          className="inline-flex rounded-xl bg-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--color-accent-hover)]"
+          className="inline-flex rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover"
         >
           Sign in to answer
         </Link>

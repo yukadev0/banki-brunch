@@ -1,14 +1,20 @@
 import { Link, useLoaderData } from "react-router";
-import type { Route } from "./+types/tags.$slug";
-import { getSession } from "~/lib/auth.helper";
-import { errorResponse } from "~/lib/http";
-import { repos, questionDeps } from "~/services/deps";
-import { listQuestions } from "~/services/question.service";
 import { QuestionList } from "~/features/questions/QuestionList";
 import { TagHeader } from "~/features/tags/TagHeader";
+import { getSession } from "~/lib/auth.helper";
+import { errorResponse } from "~/lib/http";
+import { questionDeps, repos } from "~/services/deps";
+import { listQuestions } from "~/services/question.service";
+import type { Route } from "./+types/tags.$slug";
 
-export function meta({ data }: Route.MetaArgs) {
-  return [{ title: data ? `#${data.tag.name} — Banki Brunch` : "Tag — Banki Brunch" }];
+export function meta({ loaderData }: Route.MetaArgs) {
+  return [
+    {
+      title: loaderData
+        ? `#${loaderData.tag.name} — Banki Brunch`
+        : "Tag — Banki Brunch",
+    },
+  ];
 }
 
 export async function loader({ params, request, context }: Route.LoaderArgs) {
@@ -34,7 +40,7 @@ export default function TagDetail() {
     <div className="mx-auto max-w-3xl py-4">
       <Link
         to="/tags"
-        className="text-xs font-medium text-[var(--color-muted)] hover:text-[var(--color-accent-hover)]"
+        className="text-xs font-medium text-muted hover:text-accent-hover"
       >
         ← All tags
       </Link>

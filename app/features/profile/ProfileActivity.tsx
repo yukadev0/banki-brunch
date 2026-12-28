@@ -14,23 +14,23 @@ export function ProfileActivity({
           Your questions
         </h2>
         {questions.length === 0 ? (
-          <p className="mt-3 text-sm text-[var(--color-muted)]">
+          <p className="mt-3 text-sm text-muted">
             You have not asked anything yet.{" "}
-            <Link to="/questions/new" className="font-semibold text-[var(--color-accent-hover)] hover:underline">
+            <Link to="/questions/new" className="font-semibold text-accent-hover hover:underline">
               Ask a question
             </Link>
           </p>
         ) : (
-          <ul className="mt-4 divide-y divide-[var(--color-line)]">
+          <ul className="mt-4 divide-y divide-line">
             {questions.map((q) => (
               <li key={q.id} className="py-3 first:pt-0 last:pb-0">
                 <Link
                   to={`/questions/${q.id}`}
-                  className="font-medium hover:text-[var(--color-accent-hover)] hover:underline"
+                  className="font-medium hover:text-accent-hover hover:underline"
                 >
                   {q.title}
                 </Link>
-                <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[var(--color-muted)]">
+                <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">
                   <span>{formatDate(q.createdAt)}</span>
                   <span>·</span>
                   <span>{q.answerCount} answers</span>
@@ -47,21 +47,21 @@ export function ProfileActivity({
           Your answers
         </h2>
         {answers.length === 0 ? (
-          <p className="mt-3 text-sm text-[var(--color-muted)]">
+          <p className="mt-3 text-sm text-muted">
             You have not answered any questions yet.
           </p>
         ) : (
-          <ul className="mt-4 divide-y divide-[var(--color-line)]">
+          <ul className="mt-4 divide-y divide-line">
             {answers.map((a) => (
               <li key={a.id} className="py-3 first:pt-0 last:pb-0">
                 <Link
                   to={`/questions/${a.questionId}`}
-                  className="font-medium hover:text-[var(--color-accent-hover)] hover:underline"
+                  className="font-medium hover:text-accent-hover hover:underline"
                 >
                   {a.questionTitle}
                 </Link>
-                <p className="mt-1 line-clamp-2 text-sm text-[var(--color-muted)]">{a.body}</p>
-                <div className="mt-1 flex items-center gap-2 text-xs text-[var(--color-muted)]">
+                <p className="mt-1 line-clamp-2 text-sm text-muted">{a.body}</p>
+                <div className="mt-1 flex items-center gap-2 text-xs text-muted">
                   <span>{formatDate(a.createdAt)}</span>
                   {a.isAccepted && <Badge tone="success">Accepted</Badge>}
                 </div>

@@ -61,7 +61,7 @@ export default function EditQuestion() {
     <div className="mx-auto max-w-2xl py-4">
       <Link
         to={`/questions/${question.id}`}
-        className="text-xs font-medium text-[var(--color-muted)] hover:text-[var(--color-accent-hover)]"
+        className="text-xs font-medium text-muted hover:text-accent-hover"
       >
         ← Back to question
       </Link>
@@ -78,7 +78,7 @@ export default function EditQuestion() {
         />
         <div className="flex items-center gap-3">
           <Button type="submit">Save changes</Button>
-          <Link to={`/questions/${question.id}`} className="text-sm text-[var(--color-muted)] hover:underline">
+          <Link to={`/questions/${question.id}`} className="text-sm text-muted hover:underline">
             Cancel
           </Link>
         </div>

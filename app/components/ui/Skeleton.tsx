@@ -4,7 +4,7 @@ export function Skeleton({ className }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
-      className={cn("animate-pulse rounded-lg bg-[var(--color-accent-soft)]", className)}
+      className={cn("animate-pulse rounded-lg bg-accent-soft", className)}
     />
   );
 }

@@ -21,8 +21,8 @@ export function ProfileStats({ stats }: ProfileStatsProps) {
     <section aria-label="Your stats" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {items.map(({ key, label, icon: Icon }) => (
         <div key={key} className="card-surface p-5">
-          <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-[var(--color-muted)]">
-            <Icon size={15} aria-hidden="true" className="text-[var(--color-accent)]" />
+          <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted">
+            <Icon size={15} aria-hidden="true" className="text-accent" />
             {label}
           </div>
           <p className="mt-2 font-display text-3xl font-bold">{stats[key]}</p>
