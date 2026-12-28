@@ -8,8 +8,8 @@ import {
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
-const createdAt = () =>
-  integer("created_at", { mode: "timestamp_ms" })
+const createdAt = (columnName = "created_at") =>
+  integer(columnName, { mode: "timestamp_ms" })
     .notNull()
     .default(sql`(unixepoch() * 1000)`);
 
@@ -195,7 +195,7 @@ export const roomParticipant = sqliteTable(
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
-    joinedAt: createdAt(),
+    joinedAt: createdAt("joined_at"),
     lastSeenAt: integer("last_seen_at", { mode: "timestamp_ms" })
       .notNull()
       .default(sql`(unixepoch() * 1000)`),

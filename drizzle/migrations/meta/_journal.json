@@ -15,6 +15,13 @@
       "when": 1798367676424,
       "tag": "0001_low_katie_power",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798452093605,
+      "tag": "0002_room_participant_joined_at",
+      "breakpoints": true
     }
   ]
 }
