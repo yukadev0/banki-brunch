@@ -2,13 +2,13 @@ import { Link, useLoaderData } from "react-router";
 import { ArrowRight, Coffee, MessageSquare, Sparkles } from "lucide-react";
 import type { Route } from "./+types/home";
 import { Badge } from "~/components/ui/Badge";
-import { EmptyState } from "~/components/ui/EmptyState";
-import { QuestionCard } from "~/components/QuestionCard";
 import { getSession } from "~/lib/auth.helper";
 import { TagRepository } from "~/repositories/tag/repository";
 import type { QuestionFilter } from "~/repositories/question/types";
 import { questionDeps } from "~/services/deps";
 import { listQuestions } from "~/services/question.service";
+import { QuestionFilters, questionFilters } from "~/features/questions/QuestionFilters";
+import { QuestionList } from "~/features/questions/QuestionList";
 
 export function meta() {
   return [
@@ -21,17 +21,10 @@ export function meta() {
   ];
 }
 
-const filters: { key: QuestionFilter; label: string }[] = [
-  { key: "newest", label: "Newest" },
-  { key: "unanswered", label: "Unanswered" },
-  { key: "most_voted", label: "Most Voted" },
-  { key: "solved", label: "Solved" },
-];
-
 export async function loader({ request, context }: Route.LoaderArgs) {
   const params = new URL(request.url).searchParams;
   const rawFilter = params.get("filter");
-  const filter = filters.some((f) => f.key === rawFilter)
+  const filter = questionFilters.some((f) => f.key === rawFilter)
     ? (rawFilter as QuestionFilter)
     : "newest";
   const search = params.get("q")?.trim() || undefined;
@@ -58,15 +51,6 @@ export async function loader({ request, context }: Route.LoaderArgs) {
       solved: questions.filter((q) => q.solvedAnswerId).length,
     },
   };
-}
-
-function filterHref(filter: QuestionFilter, search?: string, tagSlug?: string): string {
-  const params = new URLSearchParams();
-  if (filter !== "newest") params.set("filter", filter);
-  if (search) params.set("q", search);
-  if (tagSlug) params.set("tag", tagSlug);
-  const qs = params.toString();
-  return qs ? `/?${qs}` : "/";
 }
 
 export default function Home() {
@@ -126,70 +110,21 @@ export default function Home() {
         </section>
 
         <section className="mt-7" aria-label="Questions">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-line)] pb-3">
-            <h2 className="font-display text-xl font-semibold">Questions</h2>
-            <div className="flex flex-wrap gap-1" role="tablist" aria-label="Filter questions">
-              {filters.map((item) => (
-                <Link
-                  key={item.key}
-                  to={filterHref(item.key, search, tagSlug)}
-                  role="tab"
-                  aria-selected={filter === item.key}
-                  className={
-                    filter === item.key
-                      ? "rounded-lg bg-[var(--color-accent-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--color-accent-hover)]"
-                      : "rounded-lg px-3 py-1.5 text-xs font-medium text-[var(--color-muted)] transition hover:bg-[var(--color-accent-soft)] hover:text-[var(--color-fg)]"
-                  }
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          {(search || tagSlug) && (
-            <p className="mt-3 text-xs text-[var(--color-muted)]">
-              Filtering
-              {search ? <> by <strong className="text-[var(--color-fg)]">“{search}”</strong></> : null}
-              {tagSlug ? <> in <strong className="text-[var(--color-fg)]">#{tagSlug}</strong></> : null}
-              {" · "}
-              <Link to="/" className="text-[var(--color-accent-hover)] hover:underline">
-                Clear filters
-              </Link>
-            </p>
-          )}
-
-          {error && (
-            <div role="alert" className="card-surface mt-5 p-5 text-sm text-[var(--color-danger)]">
-              {error}
-            </div>
-          )}
-
-          <div className="mt-5 space-y-3">
-            {questions.length === 0 ? (
-              <EmptyState
-                title="No questions yet"
-                description={
-                  search || tagSlug || filter !== "newest"
-                    ? "Nothing matches these filters yet. Try another filter or ask the first question."
-                    : "Be the first to start a conversation. Ask about code, career, tools, or anything worth unpacking."
-                }
-                action={
-                  <Link
-                    to={signedIn ? "/questions/new" : "/login"}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-accent)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--color-accent-hover)]"
-                  >
-                    Ask the first question
-                    <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
-                  </Link>
-                }
-              />
-            ) : (
-              questions.map((question) => (
-                <QuestionCard key={question.id} question={question} />
-              ))
-            )}
-          </div>
+          <QuestionFilters filter={filter} search={search} tagSlug={tagSlug} />
+          <QuestionList
+            questions={questions}
+            signedIn={signedIn}
+            error={error}
+            empty={{
+              title: "No questions yet",
+              description:
+                search || tagSlug || filter !== "newest"
+                  ? "Nothing matches these filters yet. Try another filter or ask the first question."
+                  : "Be the first to start a conversation. Ask about code, career, tools, or anything worth unpacking.",
+              actionLabel: "Ask the first question",
+              showArrow: true,
+            }}
+          />
         </section>
       </div>
 

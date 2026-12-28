@@ -1,13 +1,13 @@
 import { Form, Link, redirect, useActionData, useLoaderData } from "react-router";
 import type { Route } from "./+types/questions.$id.edit";
 import { Button } from "~/components/ui/Button";
-import { FieldError, Input, Textarea } from "~/components/ui/Input";
 import { getSession } from "~/lib/auth.helper";
 import { errorResponse } from "~/lib/http";
 import { canModify } from "~/lib/permissions";
 import { questionSchema, fieldErrors } from "~/lib/validation";
 import { questionDeps } from "~/services/deps";
 import { getQuestion, updateQuestion } from "~/services/question.service";
+import { QuestionFormFields } from "~/features/questions/QuestionFormFields";
 
 export const meta = () => [{ title: "Edit Question — Banki Brunch" }];
 
@@ -68,49 +68,14 @@ export default function EditQuestion() {
       <h1 className="mt-4 font-display text-3xl font-bold">Edit Question</h1>
 
       <Form method="post" className="card-surface mt-6 space-y-5 p-6 sm:p-8">
-        <div>
-          <label htmlFor="title" className="mb-1.5 block text-sm font-medium">
-            Title
-          </label>
-          <Input
-            id="title"
-            name="title"
-            defaultValue={values?.title ?? question.title}
-            invalid={Boolean(errors.title)}
-            required
-          />
-          <FieldError message={errors.title} />
-        </div>
-        <div>
-          <label htmlFor="body" className="mb-1.5 block text-sm font-medium">
-            Details
-          </label>
-          <Textarea
-            id="body"
-            name="body"
-            defaultValue={values?.body ?? question.body}
-            invalid={Boolean(errors.body)}
-            required
-          />
-          <FieldError message={errors.body} />
-        </div>
-        <div>
-          <label htmlFor="tags" className="mb-1.5 block text-sm font-medium">
-            Tags <span className="font-normal text-[var(--color-muted)]">(comma-separated, up to 5)</span>
-          </label>
-          <Input
-            id="tags"
-            name="tags"
-            defaultValue={values?.tags ?? tags}
-            invalid={Boolean(errors.tags)}
-          />
-          <FieldError message={errors.tags} />
-        </div>
-        {errors.form && (
-          <p role="alert" className="text-sm text-[var(--color-danger)]">
-            {errors.form}
-          </p>
-        )}
+        <QuestionFormFields
+          values={{
+            title: values?.title ?? question.title,
+            body: values?.body ?? question.body,
+            tags: values?.tags ?? tags,
+          }}
+          errors={errors}
+        />
         <div className="flex items-center gap-3">
           <Button type="submit">Save changes</Button>
           <Link to={`/questions/${question.id}`} className="text-sm text-[var(--color-muted)] hover:underline">
