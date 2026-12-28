@@ -17,7 +17,7 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: `pnpm dev --port ${port}`,
+    command: `"${process.execPath}" e2e/start-test-server.mjs`,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

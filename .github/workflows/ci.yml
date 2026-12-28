@@ -32,6 +32,14 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
+      - name: Write hermetic test .dev.vars
+        run: |
+          cat > .dev.vars <<'EOF'
+          BETTER_AUTH_SECRET=e2e-only-secret-not-for-production-0123456789
+          BETTER_AUTH_URL=http://localhost:5173
+          DISCORD_CLIENT_ID=e2e-discord-client-id
+          DISCORD_CLIENT_SECRET=e2e-discord-client-secret
+          EOF
       - run: pnpm test:e2e
       - uses: actions/upload-artifact@v4
         if: failure()
