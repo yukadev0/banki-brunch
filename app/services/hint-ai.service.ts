@@ -157,7 +157,14 @@ export async function generateRoomHint(
         top_p: 0.9,
         max_tokens: 200,
       });
-    } catch {
+    } catch (cause) {
+      if (cause instanceof Error && /needs to be run remotely/i.test(cause.message)) {
+        throw new AppError(
+          "AI runs on Cloudflare and is disabled in this local session. Remove AI_REMOTE_BINDINGS=false and restart the dev server to use it.",
+          "AI_LOCAL_DISABLED",
+          503,
+        );
+      }
       throw new AppError(
         "AI hint generation is temporarily unavailable. Please try again in a moment.",
         "AI_UPSTREAM",

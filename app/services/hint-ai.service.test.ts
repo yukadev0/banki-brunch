@@ -177,4 +177,13 @@ describe("generateRoomHint", () => {
     });
     expectStatus(await generateRoomHint(refusal.deps, { id: "u2" }, "rq1"), 502);
   });
+
+  it("returns 503 with guidance when remote AI is disabled locally", async () => {
+    const disabled = setup({
+      ai: { run: async () => { throw new Error("Binding AI needs to be run remotely"); } },
+    });
+    const result = await generateRoomHint(disabled.deps, { id: "u2" }, "rq1");
+    expectStatus(result, 503);
+    if (!result.ok) expect(result.error.message).toContain("AI_REMOTE_BINDINGS=false");
+  });
 });

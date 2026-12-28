@@ -22,6 +22,7 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
     env: {
+      AI_REMOTE_BINDINGS: "false",
       BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET ?? "e2e-only-secret-not-for-production-0123456789",
       BETTER_AUTH_URL: baseURL,
       DISCORD_CLIENT_ID: "e2e-discord-client-id",
