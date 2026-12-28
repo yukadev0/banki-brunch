@@ -26,6 +26,7 @@ export default [
 
   ...prefix("api", [
     route("vote", "routes/api.vote.tsx"),
+    route("room-hint", "routes/api.room-hint.tsx"),
     route("auth/*", "routes/api.auth.$.tsx"),
   ]),
 

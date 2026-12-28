@@ -92,5 +92,22 @@ test.describe("signed in as E2E Alice", () => {
     await expect(page.getByText(question).first()).toBeVisible();
     await expect(page.getByText(/In the room \([1-9]\d*\)/)).toBeVisible();
     await expect(page.getByRole("heading", { name: /Hints/ })).toBeVisible();
+
+    // Mock only the AI endpoint (with query string) so E2E never calls external Cloudflare AI.
+    const generatedHint = "Try logging the query bindings before calling run().";
+    let sentQuestionId = false;
+    await page.route(/\/api\/room-hint/, async (route) => {
+      sentQuestionId = (route.request().postData() ?? "").includes("roomQuestionId");
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ hint: generatedHint }),
+      });
+    });
+    await page.getByRole("button", { name: "Generate" }).click();
+    await expect(page.getByLabel("Add a hint")).toHaveValue(generatedHint);
+    expect(sentQuestionId).toBe(true);
+    await page.getByRole("button", { name: "Add hint" }).click();
+    await expect(page.getByText(generatedHint).first()).toBeVisible();
   });
 });
