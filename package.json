@@ -16,8 +16,11 @@
     "db:migrate:remote": "wrangler d1 migrations apply banki-brunch-db --remote",
     "db:seed:local": "wrangler d1 execute banki-brunch-db --local --file=./drizzle/seed.sql",
     "db:seed:remote": "wrangler d1 execute banki-brunch-db --remote --file=./drizzle/seed.sql",
+    "db:seed:demo:local": "wrangler d1 execute banki-brunch-db --local --file=./drizzle/demo-seed.sql",
+    "db:seed:demo:remote": "wrangler d1 execute banki-brunch-db --remote --file=./drizzle/demo-seed.sql",
     "exesql": "wrangler d1 execute banki-brunch-db",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.4.15",
