@@ -14,6 +14,15 @@
     "binding": "AI",
     "remote": true,
   },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ROOM_HUB",
+        "class_name": "RoomHub",
+      },
+    ],
+  },
+  "migrations": [{ "new_sqlite_classes": ["RoomHub"], "tag": "v1" }],
   "d1_databases": [
     {
       "binding": "banki_brunch_db",
