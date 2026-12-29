@@ -7,7 +7,18 @@ test("public browsing, theme switcher and Discord-only sign-in", async ({ page }
     page.getByRole("heading", { name: "Good questions start good conversations." }),
   ).toBeVisible();
 
-  const toggle = page.getByRole("button", { name: /switch to light theme|switch to dark theme/i }).first();
+  const menuButton = page.getByRole("button", { name: "Menu", exact: true });
+  await expect(menuButton).toHaveAttribute("aria-expanded", "false");
+  await menuButton.click();
+  await expect(menuButton).toHaveAttribute("aria-expanded", "true");
+
+  const menu = page.locator("#site-menu");
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Sign in", exact: true })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Profile", exact: true })).toHaveCount(0);
+
+  const toggle = menu.getByRole("button", { name: /switch to light theme|switch to dark theme/i });
+  await expect(toggle).toBeVisible();
   const before = await page.evaluate(() => document.documentElement.classList.contains("dark"));
   // Retry only while unchanged so a click before hydration does not flake or double-toggle.
   await expect(async () => {
@@ -15,6 +26,19 @@ test("public browsing, theme switcher and Discord-only sign-in", async ({ page }
     if (current === before) await toggle.click();
     expect(await page.evaluate(() => document.documentElement.classList.contains("dark"))).toBe(!before);
   }).toPass();
+
+  // Theme toggle keeps the menu open; Escape closes it and returns focus.
+  await expect(menu).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await expect(menuButton).toHaveAttribute("aria-expanded", "false");
+  await expect(menuButton).toBeFocused();
+
+  // Clicking outside also closes the menu.
+  await menuButton.click();
+  await expect(menu).toBeVisible();
+  await page.getByRole("heading", { name: "Good questions start good conversations." }).click();
+  await expect(menu).toHaveCount(0);
 
   await page.goto("/tags");
   await expect(page.getByRole("heading", { name: /Tags/i })).toBeVisible();
@@ -79,6 +103,26 @@ test.describe("signed in as E2E Alice", () => {
     await expect(page.getByRole("link", { name: title })).toBeVisible();
 
     await bobContext.close();
+  });
+
+  test("burger menu links to profile and shows account controls", async ({ page }) => {
+    await page.goto("/");
+    const menuButton = page.getByRole("button", { name: "Menu", exact: true });
+    await menuButton.click();
+
+    const menu = page.locator("#site-menu");
+    await expect(menu).toBeVisible();
+    await expect(menu.getByText("E2E Alice")).toBeVisible();
+    await expect(menu.getByRole("link", { name: "Sign in", exact: true })).toHaveCount(0);
+    await expect(menu.getByRole("button", { name: "Sign out", exact: true })).toBeVisible();
+    await expect(
+      menu.getByRole("button", { name: /switch to light theme|switch to dark theme/i }),
+    ).toBeVisible();
+
+    await menu.getByRole("link", { name: "Profile", exact: true }).click();
+    await expect(page).toHaveURL(/\/profile$/);
+    await expect(menu).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "E2E Alice" })).toBeVisible();
   });
 
   test("Brunch Room accepts a question and shows presence", async ({ page }) => {
