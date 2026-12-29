@@ -89,7 +89,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   }
 
   return (
-    <main className="mx-auto min-h-screen max-w-[1120px] bg-bg px-5 py-20 text-fg">
+    <main className="mx-auto min-h-screen max-w-280 bg-bg px-5 py-20 text-fg">
       <div className="mx-auto max-w-lg border-t-2 border-rule pt-8 text-center">
         <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted">
           Error
