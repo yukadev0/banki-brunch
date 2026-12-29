@@ -1,16 +1,9 @@
 import { redirect, useActionData, useLoaderData } from "react-router";
-import type { Route } from "./+types/brunch-room";
-import { getSession } from "~/lib/auth.helper";
-import { errorResponse } from "~/lib/http";
-import { roomQuestionSchema } from "~/lib/validation";
-import { repos } from "~/services/deps";
-import {
-  addRoomHint,
-  askRoomQuestion,
-  getRoomSnapshot,
-  setRoomQuestionStatus,
-  setRoomStatus,
-} from "~/services/room.service";
+import { addRoomHintAction } from "~/features/brunch-room/actions/add-room-hint.action";
+import { askRoomQuestionAction } from "~/features/brunch-room/actions/ask-room-question.action";
+import { setRoomQuestionStatusAction } from "~/features/brunch-room/actions/set-room-question-status.action";
+import { setRoomStatusAction } from "~/features/brunch-room/actions/set-room-status.action";
+import type { RoomActionData } from "~/features/brunch-room/actions/types";
 import { ActiveQuestionCard } from "~/features/brunch-room/ActiveQuestionCard";
 import { AskRoomCard } from "~/features/brunch-room/AskRoomCard";
 import { HostControlsCard } from "~/features/brunch-room/HostControlsCard";
@@ -21,6 +14,11 @@ import { RoomFeedback } from "~/features/brunch-room/RoomFeedback";
 import { RoomHeader } from "~/features/brunch-room/RoomHeader";
 import { RoomQueueCard } from "~/features/brunch-room/RoomQueueCard";
 import { useRoomPolling } from "~/features/brunch-room/useRoomPolling";
+import { getSession } from "~/lib/auth.helper";
+import { errorResponse } from "~/lib/http";
+import { repos } from "~/services/deps";
+import { getRoomSnapshot } from "~/services/room.service";
+import type { Route } from "./+types/brunch-room";
 
 export const meta = () => [{ title: "Brunch Room — Banki Brunch" }];
 
@@ -43,7 +41,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   };
 }
 
-type ActionData = { error: string | null; notice?: string };
+type ActionData = RoomActionData;
 
 export async function action({
   request,
@@ -52,63 +50,15 @@ export async function action({
   const session = await getSession(context, request);
   if (!session) return redirect("/login?redirectTo=/brunch-room");
 
-  const r = repos(context);
-  const deps = { rooms: r.rooms };
-  const actor = session.user;
-  const form = await request.formData();
-  const intent = String(form.get("intent") ?? "");
+  const formData = await request.formData();
+  const raw = Object.fromEntries(formData);
+  const intent = raw.intent;
+  const input = { context, actor: session.user, raw };
 
-  if (intent === "ask") {
-    const body = String(form.get("body") ?? "");
-    const parsed = roomQuestionSchema.safeParse({ body });
-    if (!parsed.success) {
-      return {
-        error: parsed.error.issues[0]?.message ?? "Invalid question.",
-        notice: undefined,
-      };
-    }
-    const result = await askRoomQuestion(deps, actor, body);
-    if (!result.ok) return { error: result.error.message, notice: undefined };
-    return {
-      error: null,
-      notice:
-        result.value.status === "active"
-          ? "Your question is now on the table."
-          : "Added to the queue.",
-    };
-  }
-
-  if (intent === "hint") {
-    const result = await addRoomHint(
-      deps,
-      actor,
-      String(form.get("roomQuestionId") ?? ""),
-      String(form.get("body") ?? ""),
-    );
-    if (!result.ok) return { error: result.error.message, notice: undefined };
-    return { error: null, notice: "Hint added." };
-  }
-
-  if (intent === "question-status") {
-    const result = await setRoomQuestionStatus(
-      deps,
-      actor,
-      String(form.get("roomQuestionId") ?? ""),
-      String(form.get("status") ?? ""),
-    );
-    if (!result.ok) return { error: result.error.message, notice: undefined };
-    return { error: null, notice: "Question updated." };
-  }
-
-  if (intent === "room-status") {
-    const result = await setRoomStatus(
-      deps,
-      actor,
-      String(form.get("status") ?? ""),
-    );
-    if (!result.ok) return { error: result.error.message, notice: undefined };
-    return { error: null, notice: "Room status updated." };
-  }
+  if (intent === "ask") return askRoomQuestionAction(input);
+  if (intent === "hint") return addRoomHintAction(input);
+  if (intent === "question-status") return setRoomQuestionStatusAction(input);
+  if (intent === "room-status") return setRoomStatusAction(input);
 
   return { error: "Unknown action.", notice: undefined };
 }

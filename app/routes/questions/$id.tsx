@@ -1,20 +1,18 @@
 import { Link, redirect, useActionData, useLoaderData } from "react-router";
+import { acceptAnswerAction } from "~/features/answers/actions/accept-answer.action";
+import { createAnswerAction } from "~/features/answers/actions/create-answer.action";
+import { deleteAnswerAction } from "~/features/answers/actions/delete-answer.action";
+import { editAnswerAction } from "~/features/answers/actions/edit-answer.action";
 import { AnswerForm } from "~/features/answers/AnswerForm";
 import { AnswerList } from "~/features/answers/AnswerList";
+import { deleteQuestionAction } from "~/features/questions/actions/delete-question.action";
 import { QuestionDetailCard } from "~/features/questions/QuestionDetailCard";
 import { QuestionMetaPanel } from "~/features/questions/QuestionMetaPanel";
 import { getSession } from "~/lib/auth.helper";
 import { errorResponse } from "~/lib/http";
 import { canModify } from "~/lib/permissions";
-import { answerSchema, fieldErrors } from "~/lib/validation";
-import {
-  acceptAnswer,
-  createAnswer,
-  deleteAnswer,
-  updateAnswer,
-} from "~/services/answer.service";
-import { questionDeps, repos } from "~/services/deps";
-import { deleteQuestion, getQuestion } from "~/services/question.service";
+import { repos } from "~/services/deps";
+import { getQuestion } from "~/services/question.service";
 import type { Route } from "./+types/$id";
 
 export function meta({ loaderData }: Route.MetaArgs) {
@@ -61,69 +59,16 @@ export async function action({
   const session = await getSession(context, request);
   if (!session) return redirect(`/login?redirectTo=/questions/${params.id}`);
 
-  const r = repos(context);
-  const form = await request.formData();
-  const intent = String(form.get("intent") ?? "");
-  const actor = session.user;
+  const formData = await request.formData();
+  const raw = Object.fromEntries(formData);
+  const intent = raw.intent;
+  const input = { context, actor: session.user, questionId: params.id, raw };
 
-  if (intent === "create-answer") {
-    const body = String(form.get("body") ?? "");
-    const parsed = answerSchema.safeParse({ body });
-    if (!parsed.success) {
-      return { errors: fieldErrors(parsed.error) };
-    }
-    const result = await createAnswer(
-      { answers: r.answers, questions: r.questions },
-      actor,
-      params.id,
-      body,
-    );
-    if (!result.ok) throw errorResponse(result.error);
-    return redirect(`/questions/${params.id}#answers`);
-  }
-
-  if (intent === "edit-answer") {
-    const result = await updateAnswer(
-      { answers: r.answers, questions: r.questions },
-      actor,
-      String(form.get("answerId") ?? ""),
-      String(form.get("body") ?? ""),
-    );
-    if (!result.ok) throw errorResponse(result.error);
-    return redirect(`/questions/${params.id}#answers`);
-  }
-
-  if (intent === "delete-answer") {
-    const result = await deleteAnswer(
-      { answers: r.answers, questions: r.questions },
-      actor,
-      String(form.get("answerId") ?? ""),
-    );
-    if (!result.ok) throw errorResponse(result.error);
-    return redirect(`/questions/${params.id}#answers`);
-  }
-
-  if (intent === "accept-answer") {
-    const answerId = String(form.get("answerId") ?? "");
-    const result = await acceptAnswer(
-      { answers: r.answers, questions: r.questions },
-      actor,
-      params.id,
-      answerId === "" ? null : answerId,
-    );
-    if (!result.ok) throw errorResponse(result.error);
-    return redirect(`/questions/${params.id}#answers`);
-  }
-
-  if (intent === "delete-question") {
-    const result = await deleteQuestion(
-      questionDeps(context),
-      actor,
-      params.id,
-    );
-    if (!result.ok) throw errorResponse(result.error);
-    return redirect("/");
-  }
+  if (intent === "create-answer") return createAnswerAction(input);
+  if (intent === "edit-answer") return editAnswerAction(input);
+  if (intent === "delete-answer") return deleteAnswerAction(input);
+  if (intent === "accept-answer") return acceptAnswerAction(input);
+  if (intent === "delete-question") return deleteQuestionAction(input);
 
   throw new Response("Unknown action", { status: 400 });
 }
