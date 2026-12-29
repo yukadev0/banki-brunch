@@ -6,9 +6,15 @@ type AnswerFormProps = {
   questionId: string;
   signedIn: boolean;
   errors: Record<string, string>;
+  onSubmitAnswer: (form: HTMLFormElement) => void;
 };
 
-export function AnswerForm({ questionId, signedIn, errors }: AnswerFormProps) {
+export function AnswerForm({
+  questionId,
+  signedIn,
+  errors,
+  onSubmitAnswer,
+}: AnswerFormProps) {
   if (!signedIn) {
     return (
       <div className="flex flex-wrap items-center justify-between gap-4 border-y border-line py-6">
@@ -26,7 +32,14 @@ export function AnswerForm({ questionId, signedIn, errors }: AnswerFormProps) {
   }
 
   return (
-    <Form method="post" className="border-t-2 border-rule pt-5">
+    <Form
+      method="post"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSubmitAnswer(event.currentTarget);
+      }}
+      className="border-t-2 border-rule pt-5"
+    >
       <input type="hidden" name="intent" value="create-answer" />
       <label
         htmlFor="answer-body"

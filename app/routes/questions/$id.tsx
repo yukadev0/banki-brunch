@@ -1,4 +1,5 @@
-import { Link, redirect, useActionData, useLoaderData } from "react-router";
+import { startTransition, useOptimistic } from "react";
+import { Link, redirect, useActionData, useLoaderData, useSubmit } from "react-router";
 import { acceptAnswerAction } from "~/features/answers/actions/accept-answer.action";
 import { createAnswerAction } from "~/features/answers/actions/create-answer.action";
 import { deleteAnswerAction } from "~/features/answers/actions/delete-answer.action";
@@ -77,6 +78,20 @@ export default function QuestionDetail() {
   const { question, answers, viewerVote, signedIn, canEditQuestion, actor } =
     useLoaderData<typeof loader>();
   const actionData = useActionData<typeof action>();
+  const submit = useSubmit();
+  const [optimisticBody, addOptimisticBody] = useOptimistic<string | null, string>(
+    null,
+    (_current, body) => body,
+  );
+
+  function handleAnswerSubmit(form: HTMLFormElement) {
+    const body = String(new FormData(form).get("body") ?? "").trim();
+    if (!body) return;
+    startTransition(async () => {
+      addOptimisticBody(body);
+      await submit(form, { method: "post" });
+    });
+  }
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_260px]">
@@ -103,10 +118,21 @@ export default function QuestionDetail() {
         />
 
         <div className="mt-6">
+          {optimisticBody && (
+            <div aria-live="polite" className="mb-6 border-t border-line pt-5">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-muted">
+                Posting answer...
+              </p>
+              <p className="mt-2 whitespace-pre-wrap text-[15px] leading-[1.7] text-muted">
+                {optimisticBody}
+              </p>
+            </div>
+          )}
           <AnswerForm
             questionId={question.id}
             signedIn={signedIn}
             errors={actionData?.errors ?? {}}
+            onSubmitAnswer={handleAnswerSubmit}
           />
         </div>
       </div>
