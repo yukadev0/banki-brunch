@@ -154,4 +154,68 @@ test.describe("signed in as E2E Alice", () => {
     await page.getByRole("button", { name: "Add hint" }).click();
     await expect(page.getByText(generatedHint).first()).toBeVisible();
   });
+
+  test("delete dialog supports cancel, Escape and confirm for answers and questions", async ({
+    page,
+    browser,
+  }) => {
+    const title = `Dialog deletion test ${Date.now()}`;
+    await page.goto("/questions/new");
+    await page.getByLabel("Title").fill(title);
+    await page.getByLabel("Details").fill("Verify styled delete dialogs without native confirm().");
+    await page.getByRole("button", { name: "Publish question" }).click();
+    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+    const questionUrl = page.url();
+
+    const bobContext = await browser.newContext({ storageState: "test-results/e2e-bob.json" });
+    const bob = await bobContext.newPage();
+    const answerBody = `Temporary answer ${Date.now()}`;
+    await bob.goto(questionUrl);
+    await bob.getByLabel("Your answer").fill(answerBody);
+    await bob.getByRole("button", { name: "Post Answer" }).click();
+    await expect(bob.getByText(answerBody)).toBeVisible();
+
+    const answerCard = bob.locator("article").filter({ hasText: answerBody });
+    const answerDelete = answerCard.getByRole("button", { name: "Delete", exact: true });
+    await answerDelete.click();
+
+    const answerDialog = bob.getByRole("dialog", { name: "Delete this answer?" });
+    await expect(answerDialog).toBeVisible();
+    await expect(answerDialog.getByRole("button", { name: "Cancel" })).toBeFocused();
+
+    await answerDialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(answerDialog).not.toBeVisible();
+    await expect(bob.getByText(answerBody)).toBeVisible();
+    await expect(answerDelete).toBeFocused();
+
+    await answerDelete.click();
+    await expect(answerDialog).toBeVisible();
+    await bob.keyboard.press("Escape");
+    await expect(answerDialog).not.toBeVisible();
+    await expect(bob.getByText(answerBody)).toBeVisible();
+
+    await answerDelete.click();
+    await answerDialog.getByRole("button", { name: "Delete", exact: true }).click();
+    await expect(answerDialog).not.toBeVisible();
+    await expect(bob.getByText(answerBody)).toHaveCount(0);
+    await expect(bob.getByText("No answers yet")).toBeVisible();
+    await bobContext.close();
+
+    // Question owner cancels once, then confirms deletion and lands on home.
+    const questionDelete = page
+      .locator("article")
+      .first()
+      .getByRole("button", { name: "Delete", exact: true });
+    await questionDelete.click();
+    const questionDialog = page.getByRole("dialog", { name: "Delete this question?" });
+    await expect(questionDialog).toBeVisible();
+    await questionDialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(questionDialog).not.toBeVisible();
+    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+
+    await questionDelete.click();
+    await questionDialog.getByRole("button", { name: "Delete", exact: true }).click();
+    await expect(page).toHaveURL(`${new URL(questionUrl).origin}/`);
+    await expect(page.getByRole("heading", { name: title })).toHaveCount(0);
+  });
 });

@@ -1,5 +1,6 @@
 import { Form } from "react-router";
 import { Badge } from "~/components/ui/Badge";
+import { ConfirmDialog } from "~/components/ui/ConfirmDialog";
 import { VoteControl } from "~/components/VoteControl";
 import { formatDate } from "~/lib/http";
 import { cn } from "~/lib/utils";
@@ -64,19 +65,13 @@ export function AnswerCard({
           </div>
           {canEditAnswer && (
             <div className="mt-3 flex items-center gap-3">
-              <Form method="post">
-                <input type="hidden" name="intent" value="delete-answer" />
-                <input type="hidden" name="answerId" value={answer.id} />
-                <button
-                  type="submit"
-                  onClick={(e) => {
-                    if (!confirm("Delete this answer?")) e.preventDefault();
-                  }}
-                  className="text-xs text-muted underline-offset-4 hover:text-danger hover:underline"
-                >
-                  Delete
-                </button>
-              </Form>
+              <ConfirmDialog
+                title="Delete this answer?"
+                description="This answer and its votes will be permanently removed. This cannot be undone."
+                preview={answer.body}
+                fields={{ intent: "delete-answer", answerId: answer.id }}
+                triggerClassName="cursor-pointer text-xs text-muted underline-offset-4 hover:text-danger hover:underline"
+              />
             </div>
           )}
         </div>

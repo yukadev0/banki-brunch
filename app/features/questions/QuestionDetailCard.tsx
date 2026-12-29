@@ -1,5 +1,6 @@
-import { Form, Link } from "react-router";
+import { Link } from "react-router";
 import { Badge } from "~/components/ui/Badge";
+import { ConfirmDialog } from "~/components/ui/ConfirmDialog";
 import { VoteControl } from "~/components/VoteControl";
 import { formatDate } from "~/lib/http";
 import type { QuestionDetail } from "~/repositories/question/types";
@@ -61,18 +62,13 @@ export function QuestionDetailCard({
           >
             Edit
           </Link>
-          <Form method="post">
-            <input type="hidden" name="intent" value="delete-question" />
-            <button
-              type="submit"
-              onClick={(e) => {
-                if (!confirm("Delete this question and all its answers?")) e.preventDefault();
-              }}
-              className="font-medium text-muted underline-offset-4 hover:text-danger hover:underline"
-            >
-              Delete
-            </button>
-          </Form>
+          <ConfirmDialog
+            title="Delete this question?"
+            description="This will permanently delete your question along with all of its answers and votes. This cannot be undone."
+            preview={question.title}
+            fields={{ intent: "delete-question" }}
+            triggerClassName="cursor-pointer font-medium text-muted underline-offset-4 hover:text-danger hover:underline"
+          />
         </div>
       )}
     </article>
