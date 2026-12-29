@@ -2,24 +2,29 @@ import type { QuestionDetail } from "~/repositories/question/types";
 
 export function QuestionMetaPanel({ question }: { question: QuestionDetail }) {
   return (
-    <aside className="space-y-4" aria-label="Question details">
-      <div className="card-surface p-5">
-        <h3 className="font-display text-base font-semibold">About this question</h3>
-        <dl className="mt-3 space-y-2 text-xs text-muted">
-          <div className="flex justify-between gap-2">
-            <dt>Author</dt>
+    <aside
+      className="border-t-2 border-rule pt-4 lg:border-t-0 lg:pt-0"
+      aria-label="Question details"
+    >
+      <div className="lg:border-l lg:border-line lg:pl-6">
+        <h3 className="font-display text-base font-semibold">
+          About this question
+        </h3>
+        <dl className="mt-4 divide-y divide-line text-xs">
+          <div className="flex justify-between gap-2 py-2.5">
+            <dt className="text-muted">Author</dt>
             <dd className="font-medium text-fg">{question.authorName}</dd>
           </div>
-          <div className="flex justify-between gap-2">
-            <dt>Answers</dt>
-            <dd className="font-medium text-fg">{question.answerCount}</dd>
+          <div className="flex justify-between gap-2 py-2.5">
+            <dt className="text-muted">Answers</dt>
+            <dd className="font-mono text-fg">{question.answerCount}</dd>
           </div>
-          <div className="flex justify-between gap-2">
-            <dt>Score</dt>
-            <dd className="font-medium text-fg">{question.voteScore}</dd>
+          <div className="flex justify-between gap-2 py-2.5">
+            <dt className="text-muted">Score</dt>
+            <dd className="font-mono text-fg">{question.voteScore}</dd>
           </div>
-          <div className="flex justify-between gap-2">
-            <dt>Status</dt>
+          <div className="flex justify-between gap-2 py-2.5">
+            <dt className="text-muted">Status</dt>
             <dd className="font-medium text-fg">
               {question.solvedAnswerId ? "Solved" : "Open"}
             </dd>

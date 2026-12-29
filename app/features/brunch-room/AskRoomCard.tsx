@@ -10,7 +10,7 @@ type AskRoomCardProps = {
 
 export function AskRoomCard({ signedIn, roomStatus }: AskRoomCardProps) {
   return (
-    <section aria-labelledby="ask-room" className="card-surface p-6">
+    <section aria-labelledby="ask-room" className="sheet p-5">
       <h2 id="ask-room" className="font-display text-lg font-semibold">
         Ask the room
       </h2>
@@ -35,18 +35,19 @@ export function AskRoomCard({ signedIn, roomStatus }: AskRoomCardProps) {
             </Button>
           </Form>
         ) : (
-          <p className="mt-3 text-sm text-muted">
-            The room is closed. Questions will reopen when the host starts a new session.
+          <p className="mt-3 text-sm leading-relaxed text-muted">
+            The room is closed. Questions will reopen when the host starts a new
+            session.
           </p>
         )
       ) : (
         <div className="mt-3 space-y-3">
-          <p className="text-sm text-muted">
+          <p className="text-sm leading-relaxed text-muted">
             Sign in with Discord to ask questions and leave hints.
           </p>
           <Link
             to="/login?redirectTo=/brunch-room"
-            className="inline-flex w-full items-center justify-center rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent-hover"
+            className="inline-flex w-full items-center justify-center rounded-xs border border-accent bg-accent px-4 py-2 text-sm font-medium text-on-accent transition-colors hover:border-accent-hover hover:bg-accent-hover"
           >
             Sign in with Discord
           </Link>

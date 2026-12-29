@@ -30,34 +30,39 @@ type QuestionFiltersProps = {
 export function QuestionFilters({ filter, search, tagSlug }: QuestionFiltersProps) {
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
-        <h2 className="font-display text-xl font-semibold">Questions</h2>
-        <div className="flex flex-wrap gap-1" role="tablist" aria-label="Filter questions">
-          {questionFilters.map((item) => (
-            <Link
-              key={item.key}
-              to={filterHref(item.key, search, tagSlug)}
-              role="tab"
-              aria-selected={filter === item.key}
-              className={
-                filter === item.key
-                  ? "rounded-lg bg-accent-soft px-3 py-1.5 text-xs font-semibold text-accent-hover"
-                  : "rounded-lg px-3 py-1.5 text-xs font-medium text-muted transition hover:bg-accent-soft hover:text-fg"
-              }
-            >
-              {item.label}
-            </Link>
-          ))}
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 border-b border-line">
+        <h2 className="pb-2.5 font-display text-xl font-semibold tracking-tight">
+          Questions
+        </h2>
+        <div className="flex flex-wrap gap-5" role="tablist" aria-label="Filter questions">
+          {questionFilters.map((item) => {
+            const active = filter === item.key;
+            return (
+              <Link
+                key={item.key}
+                to={filterHref(item.key, search, tagSlug)}
+                role="tab"
+                aria-selected={active}
+                className={
+                  active
+                    ? "-mb-px border-b-2 border-accent pb-2 text-xs font-medium text-fg"
+                    : "-mb-px border-b-2 border-transparent pb-2 text-xs text-muted transition-colors hover:border-line hover:text-fg"
+                }
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </div>
       </div>
 
       {(search || tagSlug) && (
-        <p className="mt-3 text-xs text-muted">
+        <p className="mt-3 font-mono text-xs text-muted">
           Filtering
-          {search ? <> by <strong className="text-fg">“{search}”</strong></> : null}
-          {tagSlug ? <> in <strong className="text-fg">#{tagSlug}</strong></> : null}
+          {search ? <> by <strong className="font-medium text-fg">“{search}”</strong></> : null}
+          {tagSlug ? <> in <strong className="font-medium text-fg">#{tagSlug}</strong></> : null}
           {" · "}
-          <Link to="/" className="text-accent-hover hover:underline">
+          <Link to="/" className="text-accent underline-offset-4 hover:underline">
             Clear filters
           </Link>
         </p>

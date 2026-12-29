@@ -6,22 +6,25 @@ import { fileURLToPath } from "node:url";
 const root = resolve(fileURLToPath(new URL(".", import.meta.url)), "..");
 const require = createRequire(import.meta.url);
 const wranglerBin = resolve(root, "node_modules/wrangler/bin/wrangler.js");
+const viteBin = resolve(root, "node_modules/vite/bin/vite.js");
 const reactRouterBin = resolve(
   dirname(require.resolve("@react-router/dev/package.json")),
   "bin.js",
 );
+const port = process.env.E2E_PORT ?? "5173";
 
-function runWrangler(args) {
-  execFileSync(process.execPath, [wranglerBin, ...args], {
+function runNode(bin, args) {
+  execFileSync(process.execPath, [bin, ...args], {
     cwd: root,
     stdio: "inherit",
+    env: process.env,
   });
 }
 
 // Playwright starts webServer BEFORE globalSetup and probes "/" for HTTP 2xx.
-// Apply schema and base tags first so a fresh CI database serves the home page.
-runWrangler(["d1", "migrations", "apply", "banki-brunch-db", "--local"]);
-runWrangler([
+// Apply schema and base tags first so a fresh database serves the home page.
+runNode(wranglerBin, ["d1", "migrations", "apply", "banki-brunch-db", "--local"]);
+runNode(wranglerBin, [
   "d1",
   "execute",
   "banki-brunch-db",
@@ -29,7 +32,11 @@ runWrangler([
   "--file=./drizzle/seed.sql",
 ]);
 
-const child = spawn(process.execPath, [reactRouterBin, "dev", "--port", "5173"], {
+// Serve a production build via `vite preview` so E2E never races Vite's dev
+// dependency optimizer (504 Outdated Optimize Dep during hydration).
+runNode(reactRouterBin, ["build"]);
+
+const child = spawn(process.execPath, [viteBin, "preview", "--port", port, "--strictPort"], {
   cwd: root,
   stdio: "inherit",
   env: process.env,

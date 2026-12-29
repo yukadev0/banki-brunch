@@ -1,21 +1,22 @@
 import type { ReactNode } from "react";
-import { Inbox } from "lucide-react";
 
 type EmptyStateProps = {
   title: string;
   description: string;
   action?: ReactNode;
+  as?: "h1" | "h2";
 };
 
-export function EmptyState({ title, description, action }: EmptyStateProps) {
+export function EmptyState({ title, description, action, as = "h2" }: EmptyStateProps) {
+  const Heading = as;
   return (
-    <div className="card-surface flex flex-col items-center px-6 py-12 text-center">
-      <div className="flex h-11 w-11 items-center justify-center rounded-full bg-accent-soft text-accent">
-        <Inbox size={20} strokeWidth={1.75} aria-hidden="true" />
-      </div>
-      <h2 className="mt-4 font-display text-xl font-semibold">{title}</h2>
-      <p className="mt-1.5 max-w-sm text-sm text-muted">{description}</p>
-      {action && <div className="mt-5">{action}</div>}
+    <div className="flex flex-col items-center border-y border-line px-6 py-14 text-center">
+      <span aria-hidden="true" className="font-display text-2xl italic text-accent">
+        §
+      </span>
+      <Heading className="mt-3 font-display text-2xl font-semibold tracking-tight">{title}</Heading>
+      <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">{description}</p>
+      {action && <div className="mt-6">{action}</div>}
     </div>
   );
 }

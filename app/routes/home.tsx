@@ -62,7 +62,7 @@ export default function Home() {
       <div>
         <HomeHero signedIn={signedIn} stats={stats} />
 
-        <section className="mt-7" aria-label="Questions">
+        <section className="mt-8" aria-label="Questions">
           <QuestionFilters filter={filter} search={search} tagSlug={tagSlug} />
           <QuestionList
             questions={questions}

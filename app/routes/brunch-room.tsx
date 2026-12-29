@@ -135,8 +135,8 @@ export default function BrunchRoom() {
       <RoomHeader title={room.title} status={room.status} connection={connection} />
       <RoomFeedback error={actionData?.error} notice={actionData?.notice} />
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
+      <div className="grid gap-10 lg:grid-cols-3">
+        <div className="space-y-8 lg:col-span-2">
           <ActiveQuestionCard
             activeQuestion={activeQuestion}
             hints={activeQuestion ? (hintsByQuestion[activeQuestion.id] ?? []) : []}
@@ -152,7 +152,7 @@ export default function BrunchRoom() {
           <RecentlyAnsweredCard answered={answered} />
         </div>
 
-        <aside className="space-y-6">
+        <aside className="space-y-7">
           <AskRoomCard signedIn={signedIn} roomStatus={room.status} />
           <ParticipantsCard
             participants={participants}

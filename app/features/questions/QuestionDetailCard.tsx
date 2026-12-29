@@ -1,5 +1,4 @@
 import { Form, Link } from "react-router";
-import { CheckCircle2, Pencil, Trash2 } from "lucide-react";
 import { Badge } from "~/components/ui/Badge";
 import { VoteControl } from "~/components/VoteControl";
 import { formatDate } from "~/lib/http";
@@ -20,8 +19,28 @@ export function QuestionDetailCard({
   canEdit,
 }: QuestionDetailCardProps) {
   return (
-    <article className="card-surface mt-4 p-6 sm:p-8">
-      <div className="flex items-start gap-4">
+    <article className="mt-4 border-t-2 border-rule pt-6">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs text-muted">
+        {question.tags.map((name) => (
+          <TagLink
+            key={name}
+            name={name}
+            to={`/?tag=${encodeURIComponent(name.toLowerCase())}`}
+          />
+        ))}
+        {question.solvedAnswerId && <Badge tone="success">Solved</Badge>}
+      </div>
+
+      <h1 className="mt-3 font-display text-3xl font-semibold leading-[1.15] tracking-[-0.02em] sm:text-4xl">
+        {question.title}
+      </h1>
+      <p className="mt-3 text-xs text-muted">
+        Asked by <strong className="font-medium text-fg">{question.authorName}</strong>
+        {" · "}
+        {formatDate(question.createdAt)}
+      </p>
+
+      <div className="mt-6 flex items-start gap-5 border-y border-line py-6">
         <VoteControl
           targetType="question"
           targetId={question.id}
@@ -29,60 +48,33 @@ export function QuestionDetailCard({
           viewerVote={viewerVote}
           signedIn={signedIn}
         />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            {question.solvedAnswerId && (
-              <Badge tone="success">
-                <CheckCircle2 size={12} strokeWidth={2} className="mr-1" aria-hidden="true" />
-                Solved
-              </Badge>
-            )}
-            {question.tags.map((name) => (
-              <TagLink
-                key={name}
-                name={name}
-                to={`/?tag=${encodeURIComponent(name.toLowerCase())}`}
-              />
-            ))}
-          </div>
-          <h1 className="mt-3 font-display text-2xl font-bold leading-snug sm:text-3xl">
-            {question.title}
-          </h1>
-          <p className="mt-2 text-xs text-muted">
-            Asked by <strong className="font-medium text-fg">{question.authorName}</strong>
-            {" · "}
-            {formatDate(question.createdAt)}
-          </p>
-          <div className="mt-5 whitespace-pre-wrap text-sm leading-relaxed sm:text-base">
-            {question.body}
-          </div>
-
-          {canEdit && (
-            <div className="mt-6 flex items-center gap-3 border-t border-line pt-4">
-              <Link
-                to={`/questions/${question.id}/edit`}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-accent-hover"
-              >
-                <Pencil size={13} aria-hidden="true" />
-                Edit
-              </Link>
-              <Form method="post">
-                <input type="hidden" name="intent" value="delete-question" />
-                <button
-                  type="submit"
-                  onClick={(e) => {
-                    if (!confirm("Delete this question and all its answers?")) e.preventDefault();
-                  }}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-danger"
-                >
-                  <Trash2 size={13} aria-hidden="true" />
-                  Delete
-                </button>
-              </Form>
-            </div>
-          )}
+        <div className="min-w-0 flex-1 whitespace-pre-wrap text-[15px] leading-[1.75] text-fg sm:text-base">
+          {question.body}
         </div>
       </div>
+
+      {canEdit && (
+        <div className="mt-3 flex items-center justify-end gap-4 text-xs">
+          <Link
+            to={`/questions/${question.id}/edit`}
+            className="font-medium text-muted underline-offset-4 hover:text-accent hover:underline"
+          >
+            Edit
+          </Link>
+          <Form method="post">
+            <input type="hidden" name="intent" value="delete-question" />
+            <button
+              type="submit"
+              onClick={(e) => {
+                if (!confirm("Delete this question and all its answers?")) e.preventDefault();
+              }}
+              className="font-medium text-muted underline-offset-4 hover:text-danger hover:underline"
+            >
+              Delete
+            </button>
+          </Form>
+        </div>
+      )}
     </article>
   );
 }

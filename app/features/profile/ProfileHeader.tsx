@@ -10,26 +10,28 @@ type ProfileHeaderProps = {
 
 export function ProfileHeader({ user }: ProfileHeaderProps) {
   return (
-    <section className="card-surface flex flex-wrap items-center justify-between gap-5 p-7">
+    <section className="flex flex-wrap items-end justify-between gap-5 border-b border-rule pb-7">
       <div className="flex items-center gap-4">
         {user.image ? (
           <img
             src={user.image}
             alt=""
-            className="h-16 w-16 rounded-2xl object-cover"
+            className="h-16 w-16 rounded-xs border border-line object-cover"
             referrerPolicy="no-referrer"
           />
         ) : (
-          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-accent font-display text-2xl font-bold text-white">
+          <span className="flex h-16 w-16 items-center justify-center rounded-xs border border-fg bg-transparent font-display text-2xl font-semibold text-fg">
             {user.name.slice(0, 1).toUpperCase()}
           </span>
         )}
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
             Your workspace
           </p>
-          <h1 className="mt-0.5 font-display text-2xl font-bold">{user.name}</h1>
-          <p className="mt-0.5 text-sm text-muted">{user.email}</p>
+          <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight">
+            {user.name}
+          </h1>
+          <p className="mt-0.5 font-mono text-xs text-muted">{user.email}</p>
         </div>
       </div>
       <SignOutButton />

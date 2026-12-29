@@ -138,7 +138,7 @@ export default function QuestionDetail() {
       <div>
         <Link
           to="/"
-          className="text-xs font-medium text-muted hover:text-accent-hover"
+          className="font-mono text-xs text-muted underline-offset-4 hover:text-accent hover:underline"
         >
           ← Back to questions
         </Link>

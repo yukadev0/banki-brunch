@@ -1,6 +1,6 @@
+import { Menu, Search } from "lucide-react";
 import type { ReactNode } from "react";
 import { Form, Link, NavLink } from "react-router";
-import { Coffee, Menu, Plus, Search } from "lucide-react";
 import { ThemeToggle } from "~/components/ui/ThemeToggle";
 import { cn } from "~/lib/utils";
 
@@ -24,19 +24,20 @@ export default function AppShell({
   user?: ShellUser | null;
 }) {
   return (
-    <div className="min-h-screen bg-bg">
-      <header className="sticky top-0 z-20 border-b border-line bg-bg/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-4 px-5">
-          <Link to="/" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-white">
-              <Coffee size={19} strokeWidth={1.75} aria-hidden="true" />
-            </span>
-            <span className="font-display text-lg font-bold tracking-tight">
-              Banki Brunch
+    <div className="flex min-h-screen flex-col bg-bg text-fg">
+      <header className="sticky top-0 z-20 border-b border-rule bg-bg">
+        <div className="mx-auto flex h-17 max-w-290 items-center justify-between gap-6 px-5">
+          <Link to="/" className="flex shrink-0 items-center gap-2.5">
+            <span aria-hidden="true" className="h-3 w-3 bg-accent" />
+            <span className="font-display text-[22px] font-semibold tracking-[-0.02em]">
+              Banki Brunch<span className="text-accent">.</span>
             </span>
           </Link>
 
-          <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
+          <nav
+            aria-label="Main navigation"
+            className="hidden items-center gap-6 md:flex"
+          >
             {navItems.map((item) => (
               <NavLink
                 key={item.to}
@@ -44,10 +45,10 @@ export default function AppShell({
                 end={item.end}
                 className={({ isActive }) =>
                   cn(
-                    "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                    "border-b-2 py-1 text-sm transition-colors",
                     isActive
-                      ? "bg-accent-soft text-accent-hover"
-                      : "text-muted hover:bg-accent-soft hover:text-fg",
+                      ? "border-accent font-medium text-fg"
+                      : "border-transparent text-muted hover:text-fg",
                   )
                 }
               >
@@ -56,53 +57,44 @@ export default function AppShell({
             ))}
           </nav>
 
-          <div className="hidden items-center gap-2 md:flex">
-            <ThemeToggle />
+          <div className="hidden items-center gap-3 md:flex">
             <Form method="get" action="/" role="search">
-              <label className="relative">
+              <label className="relative block">
                 <span className="sr-only">Search questions</span>
                 <Search
-                  size={16}
+                  size={14}
                   strokeWidth={1.75}
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+                  className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted"
                 />
                 <input
                   type="search"
                   name="q"
                   placeholder="Search..."
-                  className="w-40 rounded-xl border border-line bg-surface py-2 pl-9 pr-3 text-sm placeholder:text-muted focus:border-accent focus:outline-none"
+                  className="w-36 rounded-xs border border-line bg-surface py-1.5 pl-8 pr-2.5 text-xs text-fg placeholder:text-muted focus:border-accent lg:w-44"
                 />
               </label>
             </Form>
+            <ThemeToggle />
             <Link
               to="/questions/new"
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-accent px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-accent-hover"
+              className="rounded-xs bg-fg px-3.5 py-2 text-xs font-medium text-bg transition-colors hover:bg-accent hover:text-on-accent"
             >
-              <Plus size={15} strokeWidth={2} aria-hidden="true" />
               Ask a Question
             </Link>
             {user ? (
-              <div className="flex items-center gap-2 border-l border-line pl-2">
-                {user.image && (
-                  <img
-                    src={user.image}
-                    alt=""
-                    className="h-6 w-6 rounded-full object-cover"
-                    referrerPolicy="no-referrer"
-                  />
-                )}
+              <div className="flex items-center gap-2.5 border-l border-line pl-3">
                 <Link
                   to="/profile"
                   title="Your profile"
-                  className="max-w-[100px] truncate rounded-lg px-1.5 py-1 text-xs font-medium text-fg transition hover:bg-accent-soft hover:text-accent-hover"
+                  className="max-w-27.5 truncate text-xs font-medium text-fg hover:text-accent"
                 >
                   {user.name}
                 </Link>
                 <Form method="post" action="/logout">
                   <button
                     type="submit"
-                    className="rounded-lg px-2 py-1.5 text-xs font-medium text-muted transition hover:bg-accent-soft hover:text-fg"
+                    className="text-xs text-muted underline-offset-4 hover:text-fg hover:underline"
                   >
                     Sign out
                   </button>
@@ -111,53 +103,60 @@ export default function AppShell({
             ) : (
               <Link
                 to="/login"
-                className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted transition hover:bg-accent-soft hover:text-fg"
+                className="text-xs font-medium text-muted underline-offset-4 hover:text-fg hover:underline"
               >
                 Sign in
               </Link>
             )}
           </div>
 
-          <details className="md:hidden">
+          <details className="relative md:hidden">
             <summary
               aria-label="Toggle navigation"
-              className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-xl border border-line bg-surface [&::-webkit-details-marker]:hidden"
+              className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-xs border border-line bg-transparent [&::-webkit-details-marker]:hidden"
             >
-              <Menu size={18} strokeWidth={1.75} aria-hidden="true" />
+              <Menu size={18} strokeWidth={1.6} aria-hidden="true" />
             </summary>
-            <div className="absolute right-5 top-16 w-52 rounded-xl border border-line bg-surface p-2 shadow-sm">
-              {navItems.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium text-fg hover:bg-accent-soft"
-                >
-                  {item.label}
-                </NavLink>
-              ))}
-              <div className="mt-1 border-t border-line pt-2">
+            <div className="absolute right-0 top-11 w-60 rounded-xs border border-rule bg-surface p-3">
+              <div className="flex flex-col divide-y divide-line">
+                {navItems.map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.end}
+                    className={({ isActive }) =>
+                      cn(
+                        "py-2.5 text-sm font-medium",
+                        isActive ? "text-accent" : "text-fg",
+                      )
+                    }
+                  >
+                    {item.label}
+                  </NavLink>
+                ))}
+              </div>
+              <div className="mt-2 border-t border-line pt-3">
                 <ThemeToggle showLabel />
               </div>
               <Link
                 to="/questions/new"
-                className="mt-1 block rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-white"
+                className="mt-3 block rounded-xs bg-fg px-3 py-2 text-center text-sm font-medium text-bg"
               >
                 Ask a Question
               </Link>
-              <div className="mt-1 border-t border-line pt-2">
+              <div className="mt-2 border-t border-line pt-2 text-sm">
                 {user ? (
                   <>
                     <Link
                       to="/profile"
-                      className="block rounded-lg px-3 py-2 text-sm font-medium text-fg hover:bg-accent-soft"
+                      className="block py-2 font-medium text-fg"
                     >
                       {user.name} · Profile
                     </Link>
                     <Form method="post" action="/logout">
                       <button
                         type="submit"
-                        className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-fg hover:bg-accent-soft"
+                        className="w-full py-1 text-left text-muted hover:text-fg"
                       >
                         Sign out
                       </button>
@@ -166,7 +165,7 @@ export default function AppShell({
                 ) : (
                   <Link
                     to="/login"
-                    className="block rounded-lg px-3 py-2 text-sm font-medium text-fg hover:bg-accent-soft"
+                    className="block py-2 text-muted hover:text-fg"
                   >
                     Sign in
                   </Link>
@@ -177,10 +176,17 @@ export default function AppShell({
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1120px] px-5 py-8">{children}</main>
+      <main className="mx-auto w-full max-w-290 flex-1 px-5 py-10">
+        {children}
+      </main>
 
-      <footer className="mx-auto max-w-[1120px] px-5 pb-10 pt-4 text-xs text-muted">
-        Banki Brunch · A place to ask, answer and learn together.
+      <footer className="border-t border-line">
+        <div className="mx-auto flex max-w-290 flex-wrap items-center justify-between gap-3 px-5 py-6 text-xs text-muted">
+          <span>Banki Brunch · A place to ask, answer and learn together.</span>
+          <span className="font-mono text-[11px] tracking-wide">
+            Fraunces · Inter · IBM Plex Mono
+          </span>
+        </div>
       </footer>
     </div>
   );

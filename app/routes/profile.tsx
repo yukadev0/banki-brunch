@@ -35,7 +35,7 @@ export default function Profile() {
   const { user, questions, answers, stats } = useLoaderData<typeof loader>();
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-8">
       <ProfileHeader user={user} />
       <ProfileStats stats={stats} />
       <ProfileActivity questions={questions} answers={answers} />

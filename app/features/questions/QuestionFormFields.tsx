@@ -15,7 +15,7 @@ export function QuestionFormFields({ values, errors }: QuestionFormFieldsProps) 
   return (
     <>
       <div>
-        <label htmlFor="title" className="mb-1.5 block text-sm font-medium">
+        <label htmlFor="title" className="mb-2 block text-sm font-medium">
           Title
         </label>
         <Input
@@ -30,7 +30,7 @@ export function QuestionFormFields({ values, errors }: QuestionFormFieldsProps) 
       </div>
 
       <div>
-        <label htmlFor="body" className="mb-1.5 block text-sm font-medium">
+        <label htmlFor="body" className="mb-2 block text-sm font-medium">
           Details
         </label>
         <Textarea
@@ -40,13 +40,14 @@ export function QuestionFormFields({ values, errors }: QuestionFormFieldsProps) 
           placeholder="What have you tried, what did you expect, and what happened?"
           invalid={Boolean(errors.body)}
           required
+          className="min-h-44"
         />
         <FieldError message={errors.body} />
       </div>
 
       <div>
-        <label htmlFor="tags" className="mb-1.5 block text-sm font-medium">
-          Tags <span className="font-normal text-muted">(comma-separated, up to 5)</span>
+        <label htmlFor="tags" className="mb-2 block text-sm font-medium">
+          Tags <span className="font-mono text-xs font-normal text-muted">(comma-separated, up to 5)</span>
         </label>
         <Input
           id="tags"

@@ -1,5 +1,5 @@
-import { Link, useFetcher } from "react-router";
 import { ChevronDown, ChevronUp } from "lucide-react";
+import { Link, useFetcher } from "react-router";
 import { cn } from "~/lib/utils";
 import type { VoteTargetType } from "~/repositories/vote/repository";
 
@@ -18,7 +18,11 @@ export function VoteControl({
   viewerVote,
   signedIn,
 }: VoteControlProps) {
-  const fetcher = useFetcher<{ score?: number; viewerVote?: -1 | 0 | 1; error?: string }>();
+  const fetcher = useFetcher<{
+    score?: number;
+    viewerVote?: -1 | 0 | 1;
+    error?: string;
+  }>();
   const pending = fetcher.formData;
   const isPendingForThis =
     fetcher.state !== "idle" && pending?.get("targetId") === targetId;
@@ -33,7 +37,9 @@ export function VoteControl({
   const shownScore = isPendingForThis
     ? score - viewerVote + optimisticVote
     : (fetcher.data?.score ?? score);
-  const shownVote = isPendingForThis ? optimisticVote : (fetcher.data?.viewerVote ?? viewerVote);
+  const shownVote = isPendingForThis
+    ? optimisticVote
+    : (fetcher.data?.viewerVote ?? viewerVote);
 
   function vote(value: 1 | -1) {
     if (!signedIn) return;
@@ -49,17 +55,17 @@ export function VoteControl({
       <Link
         to="/login"
         title="Sign in to vote"
-        className="inline-flex flex-col items-center gap-0.5 rounded-xl border border-line bg-surface px-2 py-1.5 text-xs font-semibold text-muted hover:text-accent-hover"
+        className="flex w-9 flex-col items-center rounded-xs border border-line py-1 font-mono text-xs text-muted transition-colors hover:border-accent hover:text-accent"
       >
-        <ChevronUp size={16} strokeWidth={2} aria-hidden="true" />
-        <span>{shownScore}</span>
-        <ChevronDown size={16} strokeWidth={2} aria-hidden="true" />
+        <ChevronUp size={15} strokeWidth={1.75} aria-hidden="true" />
+        <span className="py-0.5">{shownScore}</span>
+        <ChevronDown size={15} strokeWidth={1.75} aria-hidden="true" />
       </Link>
     );
   }
 
   return (
-    <div className="flex flex-col items-center gap-0.5">
+    <div className="flex w-9 flex-col items-center font-mono">
       <button
         type="button"
         onClick={() => vote(1)}
@@ -67,13 +73,15 @@ export function VoteControl({
         aria-label="Upvote"
         aria-pressed={shownVote === 1}
         className={cn(
-          "rounded-lg p-1 transition-colors hover:bg-accent-soft",
-          shownVote === 1 ? "text-accent" : "text-muted",
+          "p-1 transition-colors disabled:opacity-50",
+          shownVote === 1 ? "text-accent" : "text-muted hover:text-accent",
         )}
       >
-        <ChevronUp size={18} strokeWidth={2} aria-hidden="true" />
+        <ChevronUp size={19} strokeWidth={2} aria-hidden="true" />
       </button>
-      <span className="text-xs font-semibold tabular-nums">{shownScore}</span>
+      <span className="py-0.5 text-xs font-medium tabular-nums text-fg">
+        {shownScore}
+      </span>
       <button
         type="button"
         onClick={() => vote(-1)}
@@ -81,14 +89,17 @@ export function VoteControl({
         aria-label="Downvote"
         aria-pressed={shownVote === -1}
         className={cn(
-          "rounded-lg p-1 transition-colors hover:bg-accent-soft",
-          shownVote === -1 ? "text-danger" : "text-muted",
+          "p-1 transition-colors disabled:opacity-50",
+          shownVote === -1 ? "text-danger" : "text-muted hover:text-danger",
         )}
       >
-        <ChevronDown size={18} strokeWidth={2} aria-hidden="true" />
+        <ChevronDown size={19} strokeWidth={2} aria-hidden="true" />
       </button>
       {fetcher.data?.error && (
-        <span role="alert" className="text-[10px] text-danger">
+        <span
+          role="alert"
+          className="w-16 text-center font-sans text-[10px] leading-tight text-danger"
+        >
           {fetcher.data.error}
         </span>
       )}

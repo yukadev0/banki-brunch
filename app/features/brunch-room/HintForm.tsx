@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { Form, useNavigation } from "react-router";
-import { Sparkles } from "lucide-react";
 import { Button } from "~/components/ui/Button";
 import { Textarea } from "~/components/ui/Input";
 import type { RoomStatus } from "~/repositories/room/repository";
@@ -52,7 +51,7 @@ export function HintForm({ roomQuestionId, signedIn, roomStatus }: HintFormProps
   }
 
   return (
-    <div className="mt-3">
+    <div className="mt-4 border-t border-line pt-4">
       <Form method="post" className="flex flex-col gap-2 sm:flex-row">
         <input type="hidden" name="intent" value="hint" />
         <input type="hidden" name="roomQuestionId" value={roomQuestionId} />
@@ -80,7 +79,6 @@ export function HintForm({ roomQuestionId, signedIn, roomStatus }: HintFormProps
             title="Generate a hint for this question with Cloudflare AI"
             className="flex-1 whitespace-nowrap sm:flex-none"
           >
-            {!generating && <Sparkles size={14} aria-hidden="true" />}
             Generate
           </Button>
           <Button type="submit" size="md" className="flex-1 sm:flex-none">

@@ -8,29 +8,29 @@ export function ProfileActivity({
   answers,
 }: Pick<ProfileData, "questions" | "answers">) {
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <section aria-labelledby="my-questions" className="card-surface p-6">
+    <div className="grid gap-10 lg:grid-cols-2">
+      <section aria-labelledby="my-questions" className="border-t-2 border-rule pt-4">
         <h2 id="my-questions" className="font-display text-xl font-semibold">
           Your questions
         </h2>
         {questions.length === 0 ? (
           <p className="mt-3 text-sm text-muted">
             You have not asked anything yet.{" "}
-            <Link to="/questions/new" className="font-semibold text-accent-hover hover:underline">
+            <Link to="/questions/new" className="font-medium text-accent hover:underline">
               Ask a question
             </Link>
           </p>
         ) : (
-          <ul className="mt-4 divide-y divide-line">
+          <ul className="mt-4 divide-y divide-line border-b border-line">
             {questions.map((q) => (
-              <li key={q.id} className="py-3 first:pt-0 last:pb-0">
+              <li key={q.id} className="py-4">
                 <Link
                   to={`/questions/${q.id}`}
-                  className="font-medium hover:text-accent-hover hover:underline"
+                  className="font-display text-lg font-semibold leading-snug hover:text-accent"
                 >
                   {q.title}
                 </Link>
-                <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">
+                <div className="mt-2 flex flex-wrap items-center gap-3 font-mono text-[11px] text-muted">
                   <span>{formatDate(q.createdAt)}</span>
                   <span>·</span>
                   <span>{q.answerCount} answers</span>
@@ -42,7 +42,7 @@ export function ProfileActivity({
         )}
       </section>
 
-      <section aria-labelledby="my-answers" className="card-surface p-6">
+      <section aria-labelledby="my-answers" className="border-t-2 border-rule pt-4">
         <h2 id="my-answers" className="font-display text-xl font-semibold">
           Your answers
         </h2>
@@ -51,17 +51,17 @@ export function ProfileActivity({
             You have not answered any questions yet.
           </p>
         ) : (
-          <ul className="mt-4 divide-y divide-line">
+          <ul className="mt-4 divide-y divide-line border-b border-line">
             {answers.map((a) => (
-              <li key={a.id} className="py-3 first:pt-0 last:pb-0">
+              <li key={a.id} className="py-4">
                 <Link
                   to={`/questions/${a.questionId}`}
-                  className="font-medium hover:text-accent-hover hover:underline"
+                  className="font-display text-base font-semibold leading-snug hover:text-accent"
                 >
                   {a.questionTitle}
                 </Link>
-                <p className="mt-1 line-clamp-2 text-sm text-muted">{a.body}</p>
-                <div className="mt-1 flex items-center gap-2 text-xs text-muted">
+                <p className="mt-1.5 line-clamp-2 text-sm text-muted">{a.body}</p>
+                <div className="mt-2 flex items-center gap-3 font-mono text-[11px] text-muted">
                   <span>{formatDate(a.createdAt)}</span>
                   {a.isAccepted && <Badge tone="success">Accepted</Badge>}
                 </div>

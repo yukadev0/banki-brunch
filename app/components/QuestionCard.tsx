@@ -1,57 +1,52 @@
 import { Link } from "react-router";
-import { CheckCircle2, MessageSquare, ThumbsUp } from "lucide-react";
-import { Badge } from "~/components/ui/Badge";
 import { formatDate } from "~/lib/http";
 import type { QuestionListItem } from "~/repositories/question/types";
 
 export function QuestionCard({ question }: { question: QuestionListItem }) {
   return (
-    <article className="card-surface p-5 transition-colors hover:border-accent">
-      <div className="flex items-start justify-between gap-3">
-        <Link
-          to={`/questions/${question.id}`}
-          className="font-display text-lg font-semibold leading-snug hover:text-accent-hover"
-        >
-          {question.title}
-        </Link>
+    <article className="py-6">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-xs text-muted">
+        {question.tags.map((name) => (
+          <Link
+            key={name}
+            to={`/?tag=${encodeURIComponent(name.toLowerCase())}`}
+            className="underline-offset-4 hover:text-accent hover:underline"
+          >
+            #{name}
+          </Link>
+        ))}
         {question.solvedAnswerId && (
-          <Badge tone="success" className="shrink-0">
-            <CheckCircle2 size={12} strokeWidth={2} className="mr-1" aria-hidden="true" />
-            Solved
-          </Badge>
+          <span className="inline-flex items-center gap-1.5">
+            <span aria-hidden="true" className="inline-block h-1.5 w-1.5 bg-success" />
+            <span className="text-success">Solved</span>
+          </span>
         )}
       </div>
 
-      <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">
+      <h3 className="mt-2 font-display text-xl font-semibold leading-snug tracking-[-0.01em] sm:text-[22px]">
+        <Link
+          to={`/questions/${question.id}`}
+          className="underline-offset-4 transition-colors hover:text-accent hover:underline"
+        >
+          {question.title}
+        </Link>
+      </h3>
+
+      <p className="mt-2 line-clamp-2 max-w-[68ch] text-sm leading-relaxed text-muted">
         {question.body}
       </p>
 
-      {question.tags.length > 0 && (
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {question.tags.map((name) => (
-            <Link key={name} to={`/?tag=${encodeURIComponent(name.toLowerCase())}`}>
-              <Badge>#{name}</Badge>
-            </Link>
-          ))}
-        </div>
-      )}
-
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3 text-xs text-muted">
-        <span>
-          Asked by <strong className="font-medium text-fg">{question.authorName}</strong>
+      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+        <p>
+          Asked by <span className="font-medium text-fg">{question.authorName}</span>
           {" · "}
           {formatDate(question.createdAt)}
-        </span>
-        <div className="flex items-center gap-4">
-          <span className="inline-flex items-center gap-1" title="Votes">
-            <ThumbsUp size={14} strokeWidth={1.75} aria-hidden="true" />
-            {question.voteScore}
-          </span>
-          <span className="inline-flex items-center gap-1" title="Answers">
-            <MessageSquare size={14} strokeWidth={1.75} aria-hidden="true" />
-            {question.answerCount}
-          </span>
-        </div>
+        </p>
+        <p className="font-mono text-[11px]">
+          {question.voteScore} {question.voteScore === 1 ? "vote" : "votes"}
+          {" · "}
+          {question.answerCount} {question.answerCount === 1 ? "answer" : "answers"}
+        </p>
       </div>
     </article>
   );

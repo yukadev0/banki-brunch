@@ -1,5 +1,5 @@
-import { Users } from "lucide-react";
 import { Badge } from "~/components/ui/Badge";
+import { cn } from "~/lib/utils";
 import type { ParticipantListItem } from "~/repositories/room/repository";
 
 type ParticipantsCardProps = {
@@ -14,38 +14,39 @@ export function ParticipantsCard({
   hostId,
 }: ParticipantsCardProps) {
   return (
-    <section aria-labelledby="participants" className="card-surface p-6">
-      <h2
-        id="participants"
-        className="flex items-center gap-2 font-display text-lg font-semibold"
-      >
-        <Users size={17} aria-hidden="true" className="text-accent" />
-        In the room ({participants.length})
+    <section
+      aria-labelledby="participants"
+      className="border-t-2 border-rule pt-4"
+    >
+      <h2 id="participants" className="font-display text-lg font-semibold">
+        {`In the room (${participants.length})`}
       </h2>
-      <p className="mt-1 text-xs text-muted">
+      <p className="mt-1 font-mono text-[11px] text-muted">
         {onlineUserIds.length} active in the last 2 minutes
       </p>
       {participants.length === 0 ? (
         <p className="mt-3 text-sm text-muted">No one has joined yet.</p>
       ) : (
-        <ul className="mt-3 space-y-2">
+        <ul className="mt-4 divide-y divide-line border-y border-line">
           {participants.map((p) => {
             const online = onlineUserIds.includes(p.userId);
             return (
-              <li key={p.userId} className="flex items-center gap-2.5 text-sm">
+              <li
+                key={p.userId}
+                className="flex items-center gap-2.5 py-2.5 text-sm"
+              >
                 <span
                   aria-hidden="true"
-                  className={
-                    online
-                      ? "h-2 w-2 rounded-full bg-success"
-                      : "h-2 w-2 rounded-full bg-line"
-                  }
+                  className={cn(
+                    "h-1.5 w-1.5 shrink-0",
+                    online ? "bg-success" : "bg-line",
+                  )}
                 />
                 {p.image && (
                   <img
                     src={p.image}
                     alt=""
-                    className="h-6 w-6 rounded-full object-cover"
+                    className="h-6 w-6 rounded-xs object-cover"
                     referrerPolicy="no-referrer"
                   />
                 )}

@@ -6,15 +6,15 @@ const steps = [
 
 export function HowItWorksCard() {
   return (
-    <div className="card-surface p-5">
-      <h3 className="font-display text-base font-semibold">How it works</h3>
-      <ol className="mt-3 space-y-3 text-sm text-muted">
+    <div className="border-t border-line pt-5">
+      <h3 className="font-display text-lg font-semibold">How it works</h3>
+      <ol className="mt-3 space-y-3 text-sm leading-relaxed text-muted">
         {steps.map((step, index) => (
-          <li key={step} className="flex gap-2.5">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-accent-hover">
-              {index + 1}
+          <li key={step} className="flex gap-3">
+            <span className="font-mono text-xs leading-6 text-accent">
+              0{index + 1}
             </span>
-            {step}
+            <span>{step}</span>
           </li>
         ))}
       </ol>

@@ -10,15 +10,23 @@ type LoginCardProps = {
 export function LoginCard({ redirectTo, message }: LoginCardProps) {
   return (
     <div className="mx-auto max-w-md py-6">
-      <div className="card-surface p-7 sm:p-9">
-        <h1 className="font-display text-2xl font-bold">Welcome to Banki Brunch</h1>
-        <p className="mt-1.5 text-sm text-muted">
+      <div className="sheet p-7 sm:p-9">
+        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
+          Members only
+        </p>
+        <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">
+          Welcome to Banki Brunch
+        </h1>
+        <p className="mt-2 text-sm leading-relaxed text-muted">
           Sign in with Discord to ask questions, answer others and vote. No password needed.
         </p>
 
         <Form method="post" className="mt-6">
           <input type="hidden" name="redirectTo" value={redirectTo} />
-          <Button type="submit" className="w-full gap-2.5 bg-[#5865F2] hover:bg-[#4752C4]">
+          <Button
+            type="submit"
+            className="w-full gap-2.5 border-[#5865F2] bg-[#5865F2] text-white hover:border-[#4752C4] hover:bg-[#4752C4]"
+          >
             <DiscordIcon />
             Continue with Discord
           </Button>
@@ -30,7 +38,7 @@ export function LoginCard({ redirectTo, message }: LoginCardProps) {
           </p>
         )}
 
-        <p className="mt-6 text-center text-xs leading-relaxed text-muted">
+        <p className="mt-6 border-t border-line pt-4 text-xs leading-relaxed text-muted">
           We only use your Discord account to identify you. Your Discord credentials are never
           shared with Banki Brunch.
         </p>

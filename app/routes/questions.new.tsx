@@ -61,20 +61,22 @@ export default function NewQuestion() {
     <div className="mx-auto max-w-2xl py-4">
       <Link
         to="/"
-        className="text-xs font-medium text-muted hover:text-accent-hover"
+        className="font-mono text-xs text-muted underline-offset-4 hover:text-accent hover:underline"
       >
         ← Back to questions
       </Link>
-      <h1 className="mt-4 font-display text-3xl font-bold">Ask a Question</h1>
-      <p className="mt-1.5 text-sm text-muted">
-        A clear title and a little context get you better answers.
-      </p>
+      <div className="mt-4 border-b border-rule pb-5">
+        <h1 className="font-display text-4xl font-semibold tracking-tight">Ask a Question</h1>
+        <p className="mt-2 text-sm text-muted">
+          A clear title and a little context get you better answers.
+        </p>
+      </div>
 
-      <Form method="post" className="card-surface mt-6 space-y-5 p-6 sm:p-8">
+      <Form method="post" className="mt-6 space-y-6">
         <QuestionFormFields values={values} errors={errors} />
-        <div className="flex items-center gap-3 pt-1">
+        <div className="flex items-center gap-4 border-t border-line pt-5">
           <Button type="submit">Publish question</Button>
-          <Link to="/" className="text-sm font-medium text-muted hover:underline">
+          <Link to="/" className="text-sm text-muted underline-offset-4 hover:text-fg hover:underline">
             Cancel
           </Link>
         </div>

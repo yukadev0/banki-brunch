@@ -13,13 +13,13 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-accent text-white hover:bg-accent-hover border border-transparent",
+    "bg-accent text-on-accent border border-accent hover:bg-accent-hover hover:border-accent-hover",
   secondary:
-    "bg-surface text-fg border border-line hover:bg-accent-soft",
+    "bg-transparent text-fg border border-line hover:border-fg hover:bg-surface",
   ghost:
-    "bg-transparent text-muted border border-transparent hover:bg-accent-soft hover:text-fg",
+    "bg-transparent text-muted border border-transparent hover:text-fg hover:underline underline-offset-4",
   danger:
-    "bg-danger text-white border border-transparent hover:opacity-90",
+    "bg-transparent text-danger border border-danger/45 hover:bg-danger hover:text-on-accent hover:border-danger",
 };
 
 const sizes: Record<Size, string> = {
@@ -40,7 +40,7 @@ export function Button({
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex items-center justify-center gap-2 rounded-xs font-medium transition-colors active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0",
         variants[variant],
         sizes[size],
         className,

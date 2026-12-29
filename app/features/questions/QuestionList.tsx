@@ -1,7 +1,6 @@
 import { Link } from "react-router";
-import { ArrowRight } from "lucide-react";
-import { EmptyState } from "~/components/ui/EmptyState";
 import { QuestionCard } from "~/components/QuestionCard";
+import { EmptyState } from "~/components/ui/EmptyState";
 import type { QuestionListItem } from "~/repositories/question/types";
 
 type QuestionListProps = {
@@ -25,13 +24,16 @@ export function QuestionList({
   return (
     <>
       {error && (
-        <div role="alert" className="card-surface mt-5 p-5 text-sm text-danger">
+        <div
+          role="alert"
+          className="mt-4 rounded-xs border border-danger/50 bg-surface p-4 text-sm text-danger"
+        >
           {error}
         </div>
       )}
 
-      <div className="mt-5 space-y-3">
-        {questions.length === 0 ? (
+      {questions.length === 0 ? (
+        <div className="mt-4">
           <EmptyState
             title={empty?.title ?? "No questions yet"}
             description={
@@ -41,21 +43,20 @@ export function QuestionList({
             action={
               <Link
                 to={signedIn ? "/questions/new" : "/login"}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-hover"
+                className="inline-flex items-center justify-center rounded-xs border border-accent bg-accent px-5 py-2.5 text-sm font-medium text-on-accent transition-colors hover:border-accent-hover hover:bg-accent-hover"
               >
                 {empty?.actionLabel ?? "Ask the first question"}
-                {(empty?.showArrow ?? true) && (
-                  <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
-                )}
               </Link>
             }
           />
-        ) : (
-          questions.map((question) => (
+        </div>
+      ) : (
+        <div className="divide-y divide-line">
+          {questions.map((question) => (
             <QuestionCard key={question.id} question={question} />
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      )}
     </>
   );
 }

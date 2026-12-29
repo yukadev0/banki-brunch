@@ -15,10 +15,10 @@ export default function Tags() {
 
   return (
     <div className="mx-auto max-w-3xl py-4">
-      <h1 className="font-display text-3xl font-bold">Tags</h1>
-      <p className="mt-1.5 text-sm text-muted">
-        Browse questions by topic.
-      </p>
+      <div className="border-b border-rule pb-5">
+        <h1 className="font-display text-4xl font-semibold tracking-tight">Tags</h1>
+        <p className="mt-2 text-sm text-muted">Browse questions by topic.</p>
+      </div>
       <TagGrid tags={tags} />
     </div>
   );

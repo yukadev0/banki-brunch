@@ -1,5 +1,4 @@
 import { Link } from "react-router";
-import { Badge } from "~/components/ui/Badge";
 import { EmptyState } from "~/components/ui/EmptyState";
 import type { TagSummary } from "~/repositories/tag/repository";
 
@@ -13,7 +12,7 @@ export function TagGrid({ tags }: { tags: TagSummary[] }) {
           action={
             <Link
               to="/questions/new"
-              className="inline-flex rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-accent-hover"
+              className="inline-flex rounded-xs bg-accent px-5 py-2.5 text-sm font-medium text-on-accent hover:bg-accent-hover"
             >
               Ask a Question
             </Link>
@@ -24,21 +23,27 @@ export function TagGrid({ tags }: { tags: TagSummary[] }) {
   }
 
   return (
-    <div className="mt-6 grid gap-3 sm:grid-cols-2">
+    <div className="mt-8 grid border-t border-line sm:grid-cols-2 sm:gap-x-10">
       {tags.map((tag) => (
         <Link
           key={tag.id}
           to={`/tags/${tag.slug}`}
-          className="card-surface block p-5 transition-colors hover:border-accent"
+          className="group block border-b border-line py-5"
         >
-          <div className="flex items-center justify-between gap-2">
-            <Badge tone="accent">#{tag.name}</Badge>
-            <span className="text-xs font-medium text-muted">
-              {tag.questionCount} {tag.questionCount === 1 ? "question" : "questions"}
+          <div className="flex items-baseline justify-between gap-4">
+            <span className="font-display text-xl font-semibold tracking-tight group-hover:text-accent">
+              <span className="font-normal text-muted">#</span>
+              {tag.name}
+            </span>
+            <span className="shrink-0 font-mono text-xs text-muted">
+              {tag.questionCount}{" "}
+              {tag.questionCount === 1 ? "question" : "questions"}
             </span>
           </div>
           {tag.description && (
-            <p className="mt-3 text-sm text-muted">{tag.description}</p>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              {tag.description}
+            </p>
           )}
         </Link>
       ))}

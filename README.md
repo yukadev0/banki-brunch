@@ -13,7 +13,7 @@ A calm Q&A and live-discussion community built with React Router v7, TypeScript,
 
 ## Features
 
-- **"Editorial Brunch" design system** — dark & light theme switcher (persisted in `localStorage`, pre-paint inline script to avoid theme flash), Fraunces + Inter typography, responsive `AppShell` with mobile navigation.
+- **"Editorial Brunch" design system** — a flat, print-inspired "Sunday paper" look: warm paper surfaces, hairline dividers, 2px ink top rules, stamp-like mono badges, Fraunces + Inter + IBM Plex Mono typography, and no card glow, blur, gradients or soft shadows. Includes a dark & light theme switcher (persisted in `localStorage`, pre-paint inline script to avoid theme flash) and a responsive `AppShell` with mobile navigation.
 - **Full Q&A flow** — ask, edit and delete questions; markdown-free clean text bodies; tag assignment; tag index and tag-filtered pages; search and filters (`Newest`, `Unanswered`, `Most voted`, `Solved`); answers with author-only edit/delete; accepted/solved answers chosen by the question author; up/down voting with optimistic UI (`useFetcher`).
 - **Discord-only authentication** — Better Auth social sign-in with `prompt: "consent"`, secure HttpOnly session cookies, and a deterministic email fallback for phone-only Discord accounts. All routes validate input with Zod and enforce ownership/role permissions.
 - **Live Brunch Room** — a shared room (`Sunday Brunch Room`) auto-created on first signed-in visit with a live question queue, an "on the table" active question, community hints, participants presence, host-controlled queue and room open/close state, and 2-second polling with a connection indicator. Includes an **AI Generate** button (`@cf/meta/llama-3.3-70b-instruct-fp8-fast` on Cloudflare Workers AI) that suggests a concise, question-specific hint into the textarea for review before posting.
@@ -68,7 +68,7 @@ Cloudflare Workers AI has no local simulator, so in `pnpm dev` the `AI` binding 
 | `pnpm dev` | Start the local dev server (Cloudflare Vite plugin) |
 | `pnpm typecheck` | Generate Wrangler & React Router types and run `tsc -b` |
 | `pnpm test` | Run Vitest unit tests (services, permissions, theme, result) |
-| `pnpm test:e2e` | Run Playwright E2E scenarios against local D1 (auto-starts dev server and cleans up test users) |
+| `pnpm test:e2e` | Run Playwright E2E scenarios against local D1 (builds and serves a production preview via `vite preview`, reusing an existing server on 5173 locally or starting on `E2E_PORT`; cleans up test users) |
 | `pnpm run build` | Build the production client and Worker bundle |
 | `pnpm db:generate` | Generate a new Drizzle migration from schema changes |
 | `pnpm db:migrate:local` / `db:migrate:remote` | Apply migrations to local or production D1 |

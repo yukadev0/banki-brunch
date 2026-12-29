@@ -2,7 +2,7 @@ import type { InputHTMLAttributes, TextareaHTMLAttributes } from "react";
 import { cn } from "~/lib/utils";
 
 const base =
-  "w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-fg placeholder:text-muted focus:border-accent focus:outline-none";
+  "w-full rounded-xs border border-line bg-surface px-3.5 py-2.5 text-sm text-fg placeholder:text-muted/75 focus:border-accent";
 
 type InputProps = InputHTMLAttributes<HTMLInputElement> & {
   invalid?: boolean;
@@ -25,7 +25,12 @@ type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
 export function Textarea({ className, invalid, ...props }: TextareaProps) {
   return (
     <textarea
-      className={cn(base, "min-h-32 resize-y", invalid && "border-danger", className)}
+      className={cn(
+        base,
+        "min-h-32 resize-y leading-relaxed",
+        invalid && "border-danger",
+        className,
+      )}
       aria-invalid={invalid || undefined}
       {...props}
     />

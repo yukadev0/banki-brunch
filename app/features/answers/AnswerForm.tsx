@@ -11,13 +11,13 @@ type AnswerFormProps = {
 export function AnswerForm({ questionId, signedIn, errors }: AnswerFormProps) {
   if (!signedIn) {
     return (
-      <div className="card-surface flex flex-wrap items-center justify-between gap-3 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-y border-line py-6">
         <p className="text-sm text-muted">
           Sign in to post an answer and join the conversation.
         </p>
         <Link
           to={`/login?redirectTo=/questions/${questionId}`}
-          className="inline-flex rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover"
+          className="inline-flex items-center justify-center rounded-xs border border-accent bg-accent px-4 py-2 text-sm font-medium text-on-accent transition-colors hover:border-accent-hover hover:bg-accent-hover"
         >
           Sign in to answer
         </Link>
@@ -26,9 +26,12 @@ export function AnswerForm({ questionId, signedIn, errors }: AnswerFormProps) {
   }
 
   return (
-    <Form method="post" className="card-surface p-5 sm:p-6">
+    <Form method="post" className="border-t-2 border-rule pt-5">
       <input type="hidden" name="intent" value="create-answer" />
-      <label htmlFor="answer-body" className="mb-1.5 block text-sm font-medium">
+      <label
+        htmlFor="answer-body"
+        className="mb-2 block font-display text-lg font-semibold"
+      >
         Your answer
       </label>
       <Textarea
@@ -39,7 +42,7 @@ export function AnswerForm({ questionId, signedIn, errors }: AnswerFormProps) {
         required
       />
       <FieldError message={errors.body} />
-      <div className="mt-3 flex justify-end">
+      <div className="mt-4 flex justify-end">
         <Button type="submit">Post Answer</Button>
       </div>
     </Form>

@@ -1,22 +1,18 @@
 import { Link } from "react-router";
-import { ArrowRight, MessageSquare } from "lucide-react";
 
 export function BrunchRoomPromoCard() {
   return (
-    <div className="rounded-2xl border border-line bg-accent-soft p-5">
-      <div className="flex items-center gap-2 font-display text-base font-semibold">
-        <MessageSquare size={17} strokeWidth={1.75} className="text-accent" aria-hidden="true" />
-        Brunch Room
-      </div>
-      <p className="mt-2 text-sm text-muted">
-        Join a live table, drop a question in the queue, and share hints in real time.
+    <div className="border-t-2 border-rule pt-4">
+      <p className="font-mono text-[11px] uppercase tracking-wider text-muted">Live session</p>
+      <h3 className="mt-1 font-display text-xl font-semibold">Brunch Room</h3>
+      <p className="mt-2 text-sm leading-relaxed text-muted">
+        Pull up a chair. Drop a question in the queue and trade hints over coffee.
       </p>
       <Link
         to="/brunch-room"
-        className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-accent-hover hover:underline"
+        className="mt-4 inline-block border-b border-accent pb-0.5 text-sm font-medium text-accent hover:text-accent-hover"
       >
-        Open the room
-        <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
+        Open the room →
       </Link>
     </div>
   );

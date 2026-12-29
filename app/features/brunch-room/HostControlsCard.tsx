@@ -4,7 +4,7 @@ import type { RoomStatus } from "~/repositories/room/repository";
 
 export function HostControlsCard({ roomStatus }: { roomStatus: RoomStatus }) {
   return (
-    <section className="card-surface p-6">
+    <section className="border-t border-line pt-5">
       <h2 className="font-display text-lg font-semibold">Host controls</h2>
       <Form method="post" className="mt-3">
         <input type="hidden" name="intent" value="room-status" />

@@ -61,13 +61,15 @@ export default function EditQuestion() {
     <div className="mx-auto max-w-2xl py-4">
       <Link
         to={`/questions/${question.id}`}
-        className="text-xs font-medium text-muted hover:text-accent-hover"
+        className="font-mono text-xs text-muted underline-offset-4 hover:text-accent hover:underline"
       >
         ← Back to question
       </Link>
-      <h1 className="mt-4 font-display text-3xl font-bold">Edit Question</h1>
+      <h1 className="mt-4 border-b border-rule pb-5 font-display text-4xl font-semibold tracking-tight">
+        Edit Question
+      </h1>
 
-      <Form method="post" className="card-surface mt-6 space-y-5 p-6 sm:p-8">
+      <Form method="post" className="mt-6 space-y-6">
         <QuestionFormFields
           values={{
             title: values?.title ?? question.title,
@@ -76,9 +78,12 @@ export default function EditQuestion() {
           }}
           errors={errors}
         />
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4 border-t border-line pt-5">
           <Button type="submit">Save changes</Button>
-          <Link to={`/questions/${question.id}`} className="text-sm text-muted hover:underline">
+          <Link
+            to={`/questions/${question.id}`}
+            className="text-sm text-muted underline-offset-4 hover:text-fg hover:underline"
+          >
             Cancel
           </Link>
         </div>

@@ -1,5 +1,5 @@
-import { Radio } from "lucide-react";
 import { Badge } from "~/components/ui/Badge";
+import { cn } from "~/lib/utils";
 import type { RoomStatus } from "~/repositories/room/repository";
 import type { ConnectionState } from "./useRoomPolling";
 
@@ -11,34 +11,37 @@ type RoomHeaderProps = {
 
 export function RoomHeader({ title, status, connection }: RoomHeaderProps) {
   return (
-    <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-rule pb-6">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">
+        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-accent">
           Live session
         </p>
-        <h1 className="mt-1 font-display text-3xl font-bold">{title}</h1>
-        <p className="mt-1.5 text-sm text-muted">
-          Work through questions together, offer hints and keep the queue moving.
+        <h1 className="mt-2 font-display text-4xl font-semibold tracking-[-0.02em]">
+          {title}
+        </h1>
+        <p className="mt-2 text-sm text-muted">
+          Work through questions together, offer hints and keep the queue
+          moving.
         </p>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Badge tone={status === "open" ? "success" : "default"}>
           {status === "open" ? "Room open" : "Room closed"}
         </Badge>
         <span
           role="status"
-          className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs font-medium text-muted"
+          className="inline-flex items-center gap-2 rounded-xs border border-line bg-transparent px-2 py-0.5 font-mono text-[11px] font-medium leading-none text-muted"
         >
-          <Radio
-            size={13}
+          <span
             aria-hidden="true"
-            className={
+            className={cn(
+              "h-1.5 w-1.5",
               connection === "live"
-                ? "text-success"
+                ? "bg-success"
                 : connection === "reconnecting"
-                  ? "text-danger"
-                  : ""
-            }
+                  ? "bg-danger"
+                  : "bg-line",
+            )}
           />
           {connection === "live"
             ? "Live · 2s"

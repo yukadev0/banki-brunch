@@ -1,6 +1,4 @@
 import { Link } from "react-router";
-import { Coffee, Sparkles } from "lucide-react";
-import { Badge } from "~/components/ui/Badge";
 
 type HomeHeroProps = {
   signedIn: boolean;
@@ -13,53 +11,46 @@ type HomeHeroProps = {
 
 export function HomeHero({ signedIn, stats }: HomeHeroProps) {
   return (
-    <section className="card-surface relative overflow-hidden p-7 sm:p-9">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-accent-soft opacity-70 blur-2xl"
-      />
-      <div className="relative max-w-xl">
-        <Badge tone="accent">
-          <Sparkles size={12} strokeWidth={1.75} className="mr-1" aria-hidden="true" />
-          A calmer place to ask
-        </Badge>
-        <h1 className="mt-4 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-          Good questions start good conversations.
-        </h1>
-        <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
-          Share what you are stuck on, help someone else out, or pull up a chair in the
-          Brunch Room for a live discussion.
-        </p>
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          <Link
-            to={signedIn ? "/questions/new" : "/login"}
-            className="inline-flex items-center justify-center rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-hover"
-          >
-            Ask a Question
-          </Link>
-          <Link
-            to="/brunch-room"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-5 py-2.5 text-sm font-semibold transition hover:bg-accent-soft"
-          >
-            <Coffee size={16} strokeWidth={1.75} aria-hidden="true" />
-            Join Brunch Room
-          </Link>
-        </div>
-        <dl className="mt-7 flex flex-wrap gap-6 border-t border-line pt-4 text-xs text-muted">
-          <div>
-            <dt className="inline">Questions </dt>
-            <dd className="inline font-semibold text-fg">{stats.questions}</dd>
-          </div>
-          <div>
-            <dt className="inline">Answers </dt>
-            <dd className="inline font-semibold text-fg">{stats.answers}</dd>
-          </div>
-          <div>
-            <dt className="inline">Solved </dt>
-            <dd className="inline font-semibold text-fg">{stats.solved}</dd>
-          </div>
-        </dl>
+    <section className="border-b border-rule pb-8">
+      <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
+        Issue № 01 · A calmer place to ask
+      </p>
+      <h1 className="mt-4 max-w-[20ch] font-display text-4xl font-semibold leading-[1.08] tracking-tight sm:text-[44px]">
+        Good questions start{" "}
+        <em className="font-normal italic text-accent">good conversations.</em>
+      </h1>
+      <p className="mt-4 max-w-[58ch] text-[15px] leading-relaxed text-muted">
+        Share what you are stuck on, help someone else out, or pull up a chair
+        in the Brunch Room for a live discussion.
+      </p>
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        <Link
+          to={signedIn ? "/questions/new" : "/login"}
+          className="inline-flex items-center justify-center rounded-xs border border-accent bg-accent px-5 py-2.5 text-sm font-medium text-on-accent transition-colors hover:border-accent-hover hover:bg-accent-hover"
+        >
+          Ask a Question
+        </Link>
+        <Link
+          to="/brunch-room"
+          className="inline-flex items-center justify-center rounded-xs border border-line bg-transparent px-5 py-2.5 text-sm font-medium text-fg transition-colors hover:border-fg"
+        >
+          Join Brunch Room
+        </Link>
       </div>
+      <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-2 border-t border-line pt-4 font-mono text-xs text-muted">
+        <div className="flex items-baseline gap-2">
+          <dt>Questions</dt>
+          <dd className="font-medium text-fg">{stats.questions}</dd>
+        </div>
+        <div className="flex items-baseline gap-2">
+          <dt>Answers</dt>
+          <dd className="font-medium text-fg">{stats.answers}</dd>
+        </div>
+        <div className="flex items-baseline gap-2">
+          <dt>Solved</dt>
+          <dd className="font-medium text-fg">{stats.solved}</dd>
+        </div>
+      </dl>
     </section>
   );
 }

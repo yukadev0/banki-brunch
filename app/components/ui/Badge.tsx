@@ -8,16 +8,16 @@ type BadgeProps = {
 };
 
 const tones = {
-  default: "bg-bg text-muted border-line",
-  accent: "bg-accent-soft text-accent-hover border-transparent",
-  success: "bg-success-soft text-success border-transparent",
+  default: "border-line text-muted",
+  accent: "border-accent/45 text-accent",
+  success: "border-success/50 text-success",
 };
 
 export function Badge({ children, tone = "default", className }: BadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium",
+        "inline-flex items-center rounded-xs border bg-transparent px-1.5 py-0.5 font-mono text-[11px] font-medium leading-none tracking-wide",
         tones[tone],
         className,
       )}

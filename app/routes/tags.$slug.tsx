@@ -40,7 +40,7 @@ export default function TagDetail() {
     <div className="mx-auto max-w-3xl py-4">
       <Link
         to="/tags"
-        className="text-xs font-medium text-muted hover:text-accent-hover"
+        className="font-mono text-xs text-muted underline-offset-4 hover:text-accent hover:underline"
       >
         ← All tags
       </Link>

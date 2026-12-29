@@ -1,5 +1,3 @@
-import { CheckCircle2, CircleHelp, MessageSquare } from "lucide-react";
-
 type ProfileStatsProps = {
   stats: {
     questions: number;
@@ -10,22 +8,31 @@ type ProfileStatsProps = {
 };
 
 const items = [
-  { key: "questions", label: "Questions", icon: CircleHelp },
-  { key: "answers", label: "Answers", icon: MessageSquare },
-  { key: "acceptedAnswers", label: "Accepted answers", icon: CheckCircle2 },
-  { key: "solvedQuestions", label: "Solved questions", icon: CheckCircle2 },
+  { key: "questions", label: "Questions" },
+  { key: "answers", label: "Answers" },
+  { key: "acceptedAnswers", label: "Accepted answers" },
+  { key: "solvedQuestions", label: "Solved questions" },
 ] as const;
 
 export function ProfileStats({ stats }: ProfileStatsProps) {
   return (
-    <section aria-label="Your stats" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {items.map(({ key, label, icon: Icon }) => (
-        <div key={key} className="card-surface p-5">
-          <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted">
-            <Icon size={15} aria-hidden="true" className="text-accent" />
+    <section
+      aria-label="Your stats"
+      className="grid grid-cols-2 border-y border-line sm:grid-cols-4"
+    >
+      {items.map(({ key, label }, index) => (
+        <div
+          key={key}
+          className={
+            index === 0
+              ? "py-5 pr-4"
+              : "border-l border-line py-5 pl-4 sm:pl-5"
+          }
+        >
+          <p className="font-display text-3xl font-semibold tabular-nums">{stats[key]}</p>
+          <p className="mt-1 font-mono text-[11px] uppercase tracking-wide text-muted">
             {label}
-          </div>
-          <p className="mt-2 font-display text-3xl font-bold">{stats[key]}</p>
+          </p>
         </div>
       ))}
     </section>
