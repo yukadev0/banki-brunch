@@ -45,6 +45,9 @@ export class RoomHub extends DurableObject<Env> {
     this.broadcaster.roomChanged();
   }
 
+  /** Push-only channel: mutations go through HTTP actions, never socket frames. */
+  webSocketMessage(): void {}
+
   async webSocketClose(ws: WebSocket): Promise<void> {
     this.sockets.detach(ws);
     this.broadcaster.presenceChanged();
