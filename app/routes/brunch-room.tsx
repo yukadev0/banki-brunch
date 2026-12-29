@@ -13,7 +13,7 @@ import { RoomClosedState } from "~/features/brunch-room/RoomClosedState";
 import { RoomFeedback } from "~/features/brunch-room/RoomFeedback";
 import { RoomHeader } from "~/features/brunch-room/RoomHeader";
 import { RoomQueueCard } from "~/features/brunch-room/RoomQueueCard";
-import { useRoomPolling } from "~/features/brunch-room/useRoomPolling";
+import { useRoomRealtime } from "~/features/brunch-room/useRoomRealtime";
 import { getSession } from "~/lib/auth.helper";
 import { errorResponse } from "~/lib/http";
 import { repos } from "~/services/deps";
@@ -72,7 +72,7 @@ export async function action({
 export default function BrunchRoom() {
   const { snapshot, signedIn, onlineUserIds } = useLoaderData<typeof loader>();
   const actionData = useActionData<typeof action>();
-  const connection = useRoomPolling();
+  const { connection, onlineUserIds: liveOnlineUserIds } = useRoomRealtime(signedIn);
 
   if (!snapshot) return <RoomClosedState />;
 
@@ -112,7 +112,7 @@ export default function BrunchRoom() {
           <AskRoomCard signedIn={signedIn} roomStatus={room.status} />
           <ParticipantsCard
             participants={participants}
-            onlineUserIds={onlineUserIds}
+            onlineUserIds={liveOnlineUserIds ?? onlineUserIds}
             hostId={room.hostId}
           />
           {isHost && <HostControlsCard roomStatus={room.status} />}

@@ -1,7 +1,7 @@
 import { Badge } from "~/components/ui/Badge";
 import { cn } from "~/lib/utils";
 import type { RoomStatus } from "~/repositories/room/repository";
-import type { ConnectionState } from "./useRoomPolling";
+import type { ConnectionState } from "./useRoomRealtime";
 
 type RoomHeaderProps = {
   title: string;
@@ -44,7 +44,7 @@ export function RoomHeader({ title, status, connection }: RoomHeaderProps) {
             )}
           />
           {connection === "live"
-            ? "Live · 2s"
+            ? "Live"
             : connection === "reconnecting"
               ? "Reconnecting"
               : "Paused"}

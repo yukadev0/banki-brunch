@@ -22,7 +22,7 @@ export function ParticipantsCard({
         {`In the room (${participants.length})`}
       </h2>
       <p className="mt-1 font-mono text-[11px] text-muted">
-        {onlineUserIds.length} active in the last 2 minutes
+        {onlineUserIds.length} online now
       </p>
       {participants.length === 0 ? (
         <p className="mt-3 text-sm text-muted">No one has joined yet.</p>

@@ -125,15 +125,28 @@ test.describe("signed in as E2E Alice", () => {
     await expect(page.getByRole("heading", { name: "E2E Alice" })).toBeVisible();
   });
 
-  test("Brunch Room accepts a question and shows presence", async ({ page }) => {
+  test("Brunch Room syncs questions and hints over WebSockets", async ({ page, browser }) => {
+    const wsPromise = page.waitForEvent("websocket", {
+      predicate: (ws) => ws.url().includes("/api/brunch-room/ws"),
+    });
+
     await page.goto("/brunch-room");
     await expect(page.getByRole("heading", { name: "Sunday Brunch Room" })).toBeVisible();
-    await expect(page.getByText(/Live · 2s/)).toBeVisible();
+    const ws = await wsPromise;
+    await expect(page.getByText("Live", { exact: true })).toBeVisible();
+    expect(ws.url()).toContain("/api/brunch-room/ws");
+
+    // Second participant: never reloads; relies on WebSocket invalidation pushes.
+    const bobContext = await browser.newContext({ storageState: "test-results/e2e-bob.json" });
+    const bob = await bobContext.newPage();
+    await bob.goto("/brunch-room");
+    await expect(bob.getByText("Live", { exact: true })).toBeVisible();
 
     const question = `What helps you debug a D1 query? ${Date.now()}`;
     await page.getByLabel("Your question").fill(question);
     await page.getByRole("button", { name: "Send question" }).click();
     await expect(page.getByText(question).first()).toBeVisible();
+    await expect(bob.getByText(question).first()).toBeVisible();
     await expect(page.getByText(/In the room \([1-9]\d*\)/)).toBeVisible();
     await expect(page.getByRole("heading", { name: /Hints/ })).toBeVisible();
 
@@ -153,6 +166,9 @@ test.describe("signed in as E2E Alice", () => {
     expect(sentQuestionId).toBe(true);
     await page.getByRole("button", { name: "Add hint" }).click();
     await expect(page.getByText(generatedHint).first()).toBeVisible();
+    await expect(bob.getByText(generatedHint).first()).toBeVisible();
+
+    await bobContext.close();
   });
 
   test("delete dialog supports cancel, Escape and confirm for answers and questions", async ({
