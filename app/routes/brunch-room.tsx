@@ -55,12 +55,18 @@ export async function action({
   const intent = raw.intent;
   const input = { context, actor: session.user, raw };
 
-  if (intent === "ask") return askRoomQuestionAction(input);
-  if (intent === "hint") return addRoomHintAction(input);
-  if (intent === "question-status") return setRoomQuestionStatusAction(input);
-  if (intent === "room-status") return setRoomStatusAction(input);
+  let result: RoomActionData;
+  if (intent === "ask") result = await askRoomQuestionAction(input);
+  else if (intent === "hint") result = await addRoomHintAction(input);
+  else if (intent === "question-status") result = await setRoomQuestionStatusAction(input);
+  else if (intent === "room-status") result = await setRoomStatusAction(input);
+  else return { error: "Unknown action.", notice: undefined };
 
-  return { error: "Unknown action.", notice: undefined };
+  // D1 is authoritative; after it commits we only push an invalidation signal.
+  if (!result.error) {
+    context.cloudflare.ctx.waitUntil(context.roomHub.publishRoomChanged());
+  }
+  return result;
 }
 
 export default function BrunchRoom() {
