@@ -1,5 +1,5 @@
-import type { Route } from "./+types/api.auth.$";
 import { createAuth } from "~/lib/auth.server";
+import type { Route } from "./+types/auth.$";
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   return createAuth(context.cloudflare.env).handler(request);

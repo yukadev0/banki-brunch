@@ -1,11 +1,11 @@
 import { Form, Link, redirect, useActionData } from "react-router";
-import type { Route } from "./+types/questions.new";
 import { Button } from "~/components/ui/Button";
+import { QuestionFormFields } from "~/features/questions/QuestionFormFields";
 import { getSession } from "~/lib/auth.helper";
 import { fieldErrors, questionSchema } from "~/lib/validation";
 import { questionDeps } from "~/services/deps";
 import { createQuestion } from "~/services/question.service";
-import { QuestionFormFields } from "~/features/questions/QuestionFormFields";
+import type { Route } from "./+types/new";
 
 export const meta = () => [{ title: "Ask a Question — Banki Brunch" }];
 
@@ -20,7 +20,10 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   return null;
 }
 
-export async function action({ request, context }: Route.ActionArgs): Promise<ActionData | Response> {
+export async function action({
+  request,
+  context,
+}: Route.ActionArgs): Promise<ActionData | Response> {
   const session = await getSession(context, request);
   if (!session) return redirect("/login");
 
@@ -41,7 +44,11 @@ export async function action({ request, context }: Route.ActionArgs): Promise<Ac
     };
   }
 
-  const result = await createQuestion(questionDeps(context), session.user, parsed.data);
+  const result = await createQuestion(
+    questionDeps(context),
+    session.user,
+    parsed.data,
+  );
   if (!result.ok) {
     return {
       errors: { form: result.error.message },
@@ -55,7 +62,8 @@ export async function action({ request, context }: Route.ActionArgs): Promise<Ac
 export default function NewQuestion() {
   const actionData = useActionData<typeof action>();
   const errors = actionData && "errors" in actionData ? actionData.errors : {};
-  const values = actionData && "values" in actionData ? actionData.values : undefined;
+  const values =
+    actionData && "values" in actionData ? actionData.values : undefined;
 
   return (
     <div className="mx-auto max-w-2xl py-4">
@@ -66,7 +74,9 @@ export default function NewQuestion() {
         ← Back to questions
       </Link>
       <div className="mt-4 border-b border-rule pb-5">
-        <h1 className="font-display text-4xl font-semibold tracking-tight">Ask a Question</h1>
+        <h1 className="font-display text-4xl font-semibold tracking-tight">
+          Ask a Question
+        </h1>
         <p className="mt-2 text-sm text-muted">
           A clear title and a little context get you better answers.
         </p>
@@ -76,7 +86,10 @@ export default function NewQuestion() {
         <QuestionFormFields values={values} errors={errors} />
         <div className="flex items-center gap-4 border-t border-line pt-5">
           <Button type="submit">Publish question</Button>
-          <Link to="/" className="text-sm text-muted underline-offset-4 hover:text-fg hover:underline">
+          <Link
+            to="/"
+            className="text-sm text-muted underline-offset-4 hover:text-fg hover:underline"
+          >
             Cancel
           </Link>
         </div>

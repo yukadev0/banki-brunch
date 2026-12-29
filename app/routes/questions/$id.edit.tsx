@@ -1,13 +1,19 @@
-import { Form, Link, redirect, useActionData, useLoaderData } from "react-router";
-import type { Route } from "./+types/questions.$id.edit";
+import {
+  Form,
+  Link,
+  redirect,
+  useActionData,
+  useLoaderData,
+} from "react-router";
 import { Button } from "~/components/ui/Button";
+import { QuestionFormFields } from "~/features/questions/QuestionFormFields";
 import { getSession } from "~/lib/auth.helper";
 import { errorResponse } from "~/lib/http";
 import { canModify } from "~/lib/permissions";
-import { questionSchema, fieldErrors } from "~/lib/validation";
+import { fieldErrors, questionSchema } from "~/lib/validation";
 import { questionDeps } from "~/services/deps";
 import { getQuestion, updateQuestion } from "~/services/question.service";
-import { QuestionFormFields } from "~/features/questions/QuestionFormFields";
+import type { Route } from "./+types/$id.edit";
 
 export const meta = () => [{ title: "Edit Question — Banki Brunch" }];
 
@@ -16,7 +22,9 @@ export async function loader({ params, request, context }: Route.LoaderArgs) {
   const result = await getQuestion(questionDeps(context), params.id);
   if (!result.ok) throw errorResponse(result.error);
   if (!canModify(session?.user ?? null, result.value.authorId)) {
-    throw new Response("You do not have permission to edit this question.", { status: 403 });
+    throw new Response("You do not have permission to edit this question.", {
+      status: 403,
+    });
   }
   return {
     question: result.value,
@@ -39,14 +47,22 @@ export async function action({ params, request, context }: Route.ActionArgs) {
 
   const parsed = questionSchema.safeParse({ title, body, tags });
   if (!parsed.success) {
-    return { errors: fieldErrors(parsed.error), values: { title, body, tags: tagsRaw } };
+    return {
+      errors: fieldErrors(parsed.error),
+      values: { title, body, tags: tagsRaw },
+    };
   }
 
-  const result = await updateQuestion(questionDeps(context), session.user, params.id, {
-    title: parsed.data.title,
-    body: parsed.data.body,
-    tagNames: parsed.data.tags,
-  });
+  const result = await updateQuestion(
+    questionDeps(context),
+    session.user,
+    params.id,
+    {
+      title: parsed.data.title,
+      body: parsed.data.body,
+      tagNames: parsed.data.tags,
+    },
+  );
   if (!result.ok) throw errorResponse(result.error);
   return redirect(`/questions/${params.id}`);
 }

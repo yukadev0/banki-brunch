@@ -15,7 +15,7 @@ import {
 } from "~/services/answer.service";
 import { questionDeps, repos } from "~/services/deps";
 import { deleteQuestion, getQuestion } from "~/services/question.service";
-import type { Route } from "./+types/questions.$id";
+import type { Route } from "./+types/$id";
 
 export function meta({ loaderData }: Route.MetaArgs) {
   return [

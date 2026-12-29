@@ -5,7 +5,7 @@ import { getSession } from "~/lib/auth.helper";
 import { errorResponse } from "~/lib/http";
 import { questionDeps, repos } from "~/services/deps";
 import { listQuestions } from "~/services/question.service";
-import type { Route } from "./+types/tags.$slug";
+import type { Route } from "./+types/$slug";
 
 export function meta({ loaderData }: Route.MetaArgs) {
   return [

@@ -14,20 +14,20 @@ export default [
   route("logout", "routes/logout.tsx"),
 
   ...prefix("questions", [
-    route("new", "routes/questions.new.tsx"),
-    route(":id", "routes/questions.$id.tsx"),
-    route(":id/edit", "routes/questions.$id.edit.tsx"),
+    route("new", "routes/questions/new.tsx"),
+    route(":id", "routes/questions/$id.tsx"),
+    route(":id/edit", "routes/questions/$id.edit.tsx"),
   ]),
 
   ...prefix("tags", [
-    index("routes/tags.tsx"),
-    route(":slug", "routes/tags.$slug.tsx"),
+    index("routes/tags/index.tsx"),
+    route(":slug", "routes/tags/$slug.tsx"),
   ]),
 
   ...prefix("api", [
-    route("vote", "routes/api.vote.tsx"),
-    route("room-hint", "routes/api.room-hint.tsx"),
-    route("auth/*", "routes/api.auth.$.tsx"),
+    route("vote", "routes/api/vote.tsx"),
+    route("room-hint", "routes/api/room-hint.tsx"),
+    route("auth/*", "routes/api/auth.$.tsx"),
   ]),
 
   route("*", "routes/not-found.tsx"),
