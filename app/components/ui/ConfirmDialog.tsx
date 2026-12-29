@@ -40,6 +40,7 @@ export function ConfirmDialog({
   }, [open]);
 
   function closeDialog() {
+    setOpen(false);
     dialogRef.current?.close();
   }
 
@@ -69,6 +70,12 @@ export function ConfirmDialog({
         aria-labelledby={open ? titleId : undefined}
         aria-describedby={open ? descriptionId : undefined}
         onClick={onDialogClick}
+        onCancel={(event) => {
+          // The native "close" event fires on a later task; handle Escape here so
+          // open flips synchronously and preview text leaves the DOM immediately.
+          event.preventDefault();
+          closeDialog();
+        }}
         onClose={() => {
           setOpen(false);
           triggerRef.current?.focus();
