@@ -1,5 +1,3 @@
-export type ShellUser = {
-  id: string;
-  name: string;
-  image?: string | null;
-};
+import type { User } from "~/db/schemas";
+
+export type ShellUser = Pick<User, "id" | "name" | "image">;

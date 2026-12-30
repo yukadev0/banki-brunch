@@ -2,11 +2,7 @@ import { eq, inArray, sql } from "drizzle-orm";
 import type { Database } from "~/db/client";
 import { questionTag, tag } from "~/db/schemas";
 
-export type TagSummary = {
-  id: string;
-  name: string;
-  slug: string;
-  description: string | null;
+export type TagSummary = typeof tag.$inferSelect & {
   questionCount: number;
 };
 

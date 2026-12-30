@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { useEffect } from "react";
 import {
   isRouteErrorResponse,
@@ -12,6 +13,7 @@ import {
 import type { Route } from "./+types/root";
 import "./app.css";
 import AppShell from "./components/AppShell";
+import { user } from "./db/schemas";
 import { getSession } from "./lib/auth.helper";
 import { setTheme, THEME_INIT_SCRIPT, THEME_STORAGE_KEY } from "./lib/theme";
 import { UserProvider } from "./lib/user-context";
@@ -20,17 +22,15 @@ export const links: Route.LinksFunction = () => [];
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   const session = await getSession(context, request);
-  return {
-    user: session
-      ? {
-          id: session.user.id,
-          name: session.user.name,
-          email: session.user.email,
-          image: session.user.image,
-          role: session.user.role ?? "user",
-        }
-      : null,
-  };
+  if (!session) return { user: null };
+
+  const rows = await context.db
+    .select()
+    .from(user)
+    .where(eq(user.id, session.user.id))
+    .limit(1);
+
+  return { user: rows[0] ?? null };
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {

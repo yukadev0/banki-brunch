@@ -2,24 +2,16 @@ import { eq, sql } from "drizzle-orm";
 import type { Database } from "~/db/client";
 import { answer, question, user } from "~/db/schemas";
 
-export type AnswerListItem = {
-  id: string;
-  questionId: string;
-  authorId: string;
+export type AnswerListItem = typeof answer.$inferSelect & {
   authorName: string;
-  body: string;
-  isAccepted: boolean;
-  createdAt: Date;
-  updatedAt: Date;
   voteScore: number;
   viewerVote: -1 | 0 | 1;
 };
 
-export type CreateAnswerInput = {
-  questionId: string;
-  authorId: string;
-  body: string;
-};
+export type CreateAnswerInput = Pick<
+  typeof answer.$inferInsert,
+  "questionId" | "authorId" | "body"
+>;
 
 export class AnswerRepository {
   constructor(private readonly db: Database) {}
@@ -122,13 +114,11 @@ export class AnswerRepository {
   }
 }
 
-export type ProfileAnswer = {
-  id: string;
-  questionId: string;
-  questionTitle: string;
-  body: string;
-  isAccepted: boolean;
-  createdAt: Date;
+export type ProfileAnswer = Pick<
+  typeof answer.$inferSelect,
+  "id" | "questionId" | "body" | "isAccepted" | "createdAt"
+> & {
+  questionTitle: (typeof question.$inferSelect)["title"];
 };
 
 export function toVoteValue(value: number): -1 | 0 | 1 {

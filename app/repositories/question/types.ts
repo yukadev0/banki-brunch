@@ -1,33 +1,28 @@
-export type QuestionListItem = {
-  id: string;
-  title: string;
-  body: string;
-  authorId: string;
-  authorName: string;
-  solvedAnswerId: string | null;
-  createdAt: Date;
-  updatedAt: Date;
+import type { question, user } from "~/db/schemas";
+
+export type QuestionListItem = typeof question.$inferSelect & {
+  authorName: (typeof user.$inferSelect)["name"];
   answerCount: number;
   voteScore: number;
   tags: string[];
 };
 
 export type QuestionDetail = QuestionListItem & {
-  authorEmail: string;
+  authorEmail: (typeof user.$inferSelect)["email"];
 };
 
-export type CreateQuestionInput = {
-  authorId: string;
-  title: string;
-  body: string;
+export type CreateQuestionInput = Pick<
+  typeof question.$inferInsert,
+  "authorId" | "title" | "body"
+> & {
   tagSlugs: string[];
 };
 
-export type UpdateQuestionInput = {
-  title?: string;
-  body?: string;
-  tagSlugs?: string[];
-};
+export type UpdateQuestionInput = Partial<
+  Pick<typeof question.$inferInsert, "title" | "body"> & {
+    tagSlugs: string[];
+  }
+>;
 
 export type QuestionFilter = "newest" | "unanswered" | "most_voted" | "solved";
 

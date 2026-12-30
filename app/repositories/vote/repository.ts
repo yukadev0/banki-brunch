@@ -3,12 +3,12 @@ import type { Database } from "~/db/client";
 import { vote } from "~/db/schemas";
 import { toVoteValue } from "~/repositories/answer/repository";
 
-export type VoteTargetType = "question" | "answer";
+export type VoteTargetType = typeof vote.$inferInsert["targetType"];
 
-export type CastVoteInput = {
-  userId: string;
-  targetType: VoteTargetType;
-  targetId: string;
+export type CastVoteInput = Pick<
+  typeof vote.$inferInsert,
+  "userId" | "targetType" | "targetId"
+> & {
   value: -1 | 1;
 };
 
