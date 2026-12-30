@@ -1,22 +1,33 @@
-import { Form } from "react-router";
 import { Button } from "~/components/ui/Button";
 import type {
-  RoomHintListItem,
-  RoomQuestionListItem,
-} from "~/repositories/room/repository";
+  RoomCommandSender,
+  RoomHintItem,
+  RoomQuestionItem,
+} from "~/lib/brunch-room/protocol";
+import { InlineFeedback } from "./RoomFeedback";
+import { useRoomCommand } from "./useRoomCommand";
 
 type RoomQueueCardProps = {
-  queue: RoomQuestionListItem[];
-  hintsByQuestion: Record<string, RoomHintListItem[]>;
-  isHost: boolean;
+  queue: RoomQuestionItem[];
+  hintsByQuestion: Record<string, RoomHintItem[]>;
+  isPresenter: boolean;
+  send: RoomCommandSender;
 };
 
-export function RoomQueueCard({ queue, hintsByQuestion, isHost }: RoomQueueCardProps) {
+export function RoomQueueCard({
+  queue,
+  hintsByQuestion,
+  isPresenter,
+  send,
+}: RoomQueueCardProps) {
+  const { run, pending, error, notice } = useRoomCommand(send);
+
   return (
     <section aria-labelledby="queue-heading" className="border-t-2 border-rule pt-4">
       <h2 id="queue-heading" className="font-display text-xl font-semibold tracking-tight">
         Queue ({queue.length})
       </h2>
+      <InlineFeedback error={error} notice={notice} />
       {queue.length === 0 ? (
         <p className="mt-3 text-sm text-muted">The queue is clear.</p>
       ) : (
@@ -32,15 +43,22 @@ export function RoomQueueCard({ queue, hintsByQuestion, isHost }: RoomQueueCardP
                   {item.authorName} · {hintsByQuestion[item.id]?.length ?? 0} hints
                 </p>
               </div>
-              {isHost && (
-                <Form method="post">
-                  <input type="hidden" name="intent" value="question-status" />
-                  <input type="hidden" name="roomQuestionId" value={item.id} />
-                  <input type="hidden" name="status" value="active" />
-                  <Button type="submit" size="sm" variant="secondary">
-                    Put on table
-                  </Button>
-                </Form>
+              {isPresenter && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  disabled={pending}
+                  onClick={() =>
+                    void run({
+                      type: "question.status",
+                      questionId: item.id,
+                      status: "active",
+                    })
+                  }
+                >
+                  Put on table
+                </Button>
               )}
             </li>
           ))}

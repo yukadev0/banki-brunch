@@ -1,45 +1,57 @@
-import { Form } from "react-router";
 import { Button } from "~/components/ui/Button";
 import type {
-  RoomHintListItem,
-  RoomQuestionListItem,
-  RoomStatus,
-} from "~/repositories/room/repository";
-import { HintList } from "./HintList";
+  RoomCommandSender,
+  RoomHintItem,
+  RoomQuestionItem,
+} from "~/lib/brunch-room/protocol";
 import { HintForm } from "./HintForm";
+import { HintList } from "./HintList";
+import { InlineFeedback } from "./RoomFeedback";
+import { useRoomCommand } from "./useRoomCommand";
 
 type ActiveQuestionCardProps = {
-  activeQuestion: RoomQuestionListItem | null;
-  hints: RoomHintListItem[];
-  isHost: boolean;
+  activeQuestion: RoomQuestionItem | null;
+  hints: RoomHintItem[];
+  isPresenter: boolean;
   signedIn: boolean;
-  roomStatus: RoomStatus;
+  send: RoomCommandSender;
 };
 
 export function ActiveQuestionCard({
   activeQuestion,
   hints,
-  isHost,
+  isPresenter,
   signedIn,
-  roomStatus,
+  send,
 }: ActiveQuestionCardProps) {
+  const statusCommand = useRoomCommand(send);
+
   return (
     <section aria-labelledby="on-the-table" className="sheet p-6">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
         <h2 id="on-the-table" className="font-display text-xl font-semibold tracking-tight">
           On the table
         </h2>
-        {isHost && activeQuestion && (
-          <Form method="post">
-            <input type="hidden" name="intent" value="question-status" />
-            <input type="hidden" name="roomQuestionId" value={activeQuestion.id} />
-            <input type="hidden" name="status" value="answered" />
-            <Button type="submit" size="sm" variant="secondary">
-              Mark answered
-            </Button>
-          </Form>
+        {isPresenter && activeQuestion && (
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            loading={statusCommand.pending}
+            onClick={() =>
+              void statusCommand.run({
+                type: "question.status",
+                questionId: activeQuestion.id,
+                status: "answered",
+              })
+            }
+          >
+            Mark answered
+          </Button>
         )}
       </div>
+
+      <InlineFeedback error={statusCommand.error} notice={statusCommand.notice} />
 
       {activeQuestion ? (
         <>
@@ -52,9 +64,11 @@ export function ActiveQuestionCard({
 
           <HintList hints={hints} />
           <HintForm
-            roomQuestionId={activeQuestion.id}
+            questionId={activeQuestion.id}
+            questionBody={activeQuestion.body}
+            existingHints={hints.map((hint) => hint.body)}
             signedIn={signedIn}
-            roomStatus={roomStatus}
+            send={send}
           />
         </>
       ) : (

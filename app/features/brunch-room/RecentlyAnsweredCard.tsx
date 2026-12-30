@@ -1,9 +1,9 @@
-import type { RoomQuestionListItem } from "~/repositories/room/repository";
+import type { RoomQuestionItem } from "~/lib/brunch-room/protocol";
 
 export function RecentlyAnsweredCard({
   answered,
 }: {
-  answered: RoomQuestionListItem[];
+  answered: RoomQuestionItem[];
 }) {
   if (answered.length === 0) return null;
 

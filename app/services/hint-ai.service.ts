@@ -1,7 +1,7 @@
 import { assertSignedIn, type Actor } from "~/lib/permissions";
 import { AppError, err, ok, type Result } from "~/lib/result";
-import { roomHintSchema } from "~/lib/validation";
-import type { RoomRepository } from "~/repositories/room/repository";
+import { z } from "zod";
+import { roomHintSchema, roomQuestionSchema } from "~/lib/validation";
 
 export const HINT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast" as const;
 
@@ -15,9 +15,15 @@ export type HintAiRunner = {
 };
 
 export type HintAiDeps = {
-  rooms: Pick<RoomRepository, "findRoom" | "findQuestion" | "listHints">;
   ai?: HintAiRunner;
 };
+
+export type GenerateHintInput = {
+  question: unknown;
+  existingHints?: unknown;
+};
+
+const existingHintsSchema = z.array(z.string().max(MAX_HINT_CHARS)).max(50);
 
 export const HINT_SYSTEM_PROMPT = [
   "You write hints for Brunch Room, a live Q&A session where people solve programming and technical questions together.",
@@ -114,7 +120,7 @@ function isRefusal(text: string): boolean {
 export async function generateRoomHint(
   deps: HintAiDeps,
   actor: Actor | null | undefined,
-  roomQuestionId: string,
+  input: GenerateHintInput,
 ): Promise<Result<{ hint: string }>> {
   try {
     assertSignedIn(actor);
@@ -122,23 +128,19 @@ export async function generateRoomHint(
       throw new AppError("AI is not configured on this server.", "AI_UNAVAILABLE", 503);
     }
 
-    const room = await deps.rooms.findRoom();
-    if (!room || room.status !== "open") {
-      throw new AppError("This Brunch Room is closed.", "FORBIDDEN", 403);
+    const question = roomQuestionSchema.safeParse({ body: input.question });
+    if (!question.success) {
+      throw new AppError(
+        question.error.issues[0]?.message ?? "Invalid question.",
+        "VALIDATION",
+        400,
+      );
     }
-
-    const question = await deps.rooms.findQuestion(roomQuestionId);
-    if (!question || question.roomId !== room.id) {
-      throw new AppError("Room question not found.", "NOT_FOUND", 404);
+    const existing = existingHintsSchema.safeParse(input.existingHints ?? []);
+    if (!existing.success) {
+      throw new AppError("Invalid existing hints.", "VALIDATION", 400);
     }
-    if (question.status === "answered") {
-      throw new AppError("That question is already answered.", "VALIDATION", 400);
-    }
-
-    const allHints = await deps.rooms.listHints(room.id);
-    const existingHints = allHints
-      .filter((h) => h.roomQuestionId === question.id)
-      .map((h) => h.body);
+    const existingHints = existing.data;
 
     let raw: unknown;
     try {
@@ -148,7 +150,7 @@ export async function generateRoomHint(
           {
             role: "user",
             content: buildHintUserPrompt({
-              question: question.body,
+              question: question.data.body,
               existingHints,
             }),
           },

@@ -1,12 +1,12 @@
 import { Badge } from "~/components/ui/Badge";
 import { cn } from "~/lib/utils";
-import type { RoomStatus } from "~/repositories/room/repository";
-import type { ConnectionState } from "./useRoomRealtime";
+import type { RoomStatus } from "~/lib/brunch-room/protocol";
+import type { RoomConnectionState } from "./RoomStore";
 
 type RoomHeaderProps = {
   title: string;
   status: RoomStatus;
-  connection: ConnectionState;
+  connection: RoomConnectionState;
 };
 
 export function RoomHeader({ title, status, connection }: RoomHeaderProps) {

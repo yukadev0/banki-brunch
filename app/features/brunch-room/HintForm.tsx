@@ -1,39 +1,44 @@
-import { useEffect, useRef, useState } from "react";
-import { Form, useNavigation } from "react-router";
+import { useState, type FormEvent } from "react";
 import { Button } from "~/components/ui/Button";
 import { Textarea } from "~/components/ui/Input";
-import type { RoomStatus } from "~/repositories/room/repository";
+import type { RoomCommandSender } from "~/lib/brunch-room/protocol";
+import { useRoomCommand } from "./useRoomCommand";
 
 type HintFormProps = {
-  roomQuestionId: string;
+  questionId: string;
+  questionBody: string;
+  existingHints: string[];
   signedIn: boolean;
-  roomStatus: RoomStatus;
+  send: RoomCommandSender;
 };
 
-export function HintForm({ roomQuestionId, signedIn, roomStatus }: HintFormProps) {
+export function HintForm({
+  questionId,
+  questionBody,
+  existingHints,
+  signedIn,
+  send,
+}: HintFormProps) {
   const [body, setBody] = useState("");
   const [generating, setGenerating] = useState(false);
   const [genError, setGenError] = useState<string | null>(null);
-  const navigation = useNavigation();
-  const isAddingHint =
-    navigation.state !== "idle" && navigation.formData?.get("intent") === "hint";
-  const wasAddingHint = useRef(false);
+  const { run, pending, error } = useRoomCommand(send);
 
-  useEffect(() => {
-    if (wasAddingHint.current && !isAddingHint) setBody("");
-    wasAddingHint.current = isAddingHint;
-  }, [isAddingHint]);
-
-  if (!signedIn || roomStatus !== "open") return null;
+  if (!signedIn) return null;
 
   async function generate() {
-    if (!roomQuestionId || generating) return;
+    if (!questionId || generating) return;
     setGenerating(true);
     setGenError(null);
     try {
-      const form = new FormData();
-      form.set("roomQuestionId", roomQuestionId);
-      const res = await fetch("/api/room-hint", { method: "POST", body: form });
+      const res = await fetch("/api/room-hint", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question: questionBody,
+          existingHints,
+        }),
+      });
       const data = (await res.json().catch(() => ({}))) as {
         hint?: string;
         error?: string;
@@ -50,11 +55,20 @@ export function HintForm({ roomQuestionId, signedIn, roomStatus }: HintFormProps
     }
   }
 
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const result = await run({ type: "hint.add", questionId, body });
+    if (result.ok) {
+      setBody("");
+      setGenError(null);
+    }
+  }
+
+  const displayedError = error ?? genError;
+
   return (
     <div className="mt-4 border-t border-line pt-4">
-      <Form method="post" className="flex flex-col gap-2 sm:flex-row">
-        <input type="hidden" name="intent" value="hint" />
-        <input type="hidden" name="roomQuestionId" value={roomQuestionId} />
+      <form onSubmit={onSubmit} className="flex flex-col gap-2 sm:flex-row">
         <label className="sr-only" htmlFor="hint-body">
           Add a hint
         </label>
@@ -75,22 +89,23 @@ export function HintForm({ roomQuestionId, signedIn, roomStatus }: HintFormProps
             variant="secondary"
             size="md"
             loading={generating}
+            disabled={pending}
             onClick={generate}
             title="Generate a hint for this question with Cloudflare AI"
             className="flex-1 whitespace-nowrap sm:flex-none"
           >
             Generate
           </Button>
-          <Button type="submit" size="md" className="flex-1 sm:flex-none">
+          <Button type="submit" size="md" loading={pending} className="flex-1 sm:flex-none">
             Add hint
           </Button>
         </div>
-      </Form>
-      {genError && (
+      </form>
+      {displayedError ? (
         <p role="alert" className="mt-2 text-xs text-danger">
-          {genError}
+          {displayedError}
         </p>
-      )}
+      ) : null}
     </div>
   );
 }

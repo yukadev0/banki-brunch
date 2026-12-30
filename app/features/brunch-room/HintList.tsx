@@ -1,6 +1,6 @@
-import type { RoomHintListItem } from "~/repositories/room/repository";
+import type { RoomHintItem } from "~/lib/brunch-room/protocol";
 
-export function HintList({ hints }: { hints: RoomHintListItem[] }) {
+export function HintList({ hints }: { hints: RoomHintItem[] }) {
   return (
     <div className="mt-6 border-t border-line pt-4">
       <h3 className="font-display text-base font-semibold">
