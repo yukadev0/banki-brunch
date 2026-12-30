@@ -1,4 +1,23 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+function roomWs(page: Page) {
+  return page.waitForEvent("websocket", {
+    predicate: (ws) => ws.url().includes("/api/brunch-room/ws"),
+  });
+}
+
+/** Counts non-navigation GET requests to the route (revalidator / fetcher.load, incl. .data). */
+function trackLoaderHits(page: Page): string[] {
+  const hits: string[] = [];
+  page.on("request", (request) => {
+    if (request.method() !== "GET" || request.isNavigationRequest()) return;
+    const url = new URL(request.url());
+    if (url.pathname === "/brunch-room" || url.pathname === "/brunch-room.data") {
+      hits.push(`${url.pathname}${url.search}`);
+    }
+  });
+  return hits;
+}
 
 test("public browsing, theme switcher and Discord-only sign-in", async ({ page }) => {
   await page.goto("/");
@@ -125,36 +144,107 @@ test.describe("signed in as E2E Alice", () => {
     await expect(page.getByRole("heading", { name: "E2E Alice" })).toBeVisible();
   });
 
-  test("Brunch Room syncs questions and hints over WebSockets", async ({ page, browser }) => {
-    const wsPromise = page.waitForEvent("websocket", {
-      predicate: (ws) => ws.url().includes("/api/brunch-room/ws"),
-    });
-
+  test("ephemeral Brunch Room lives in DO and syncs purely over WebSockets with presenters", async ({
+    page,
+    browser,
+  }) => {
+    const aliceLoaderHits = trackLoaderHits(page);
+    const aliceWs = roomWs(page);
     await page.goto("/brunch-room");
-    await expect(page.getByRole("heading", { name: "Sunday Brunch Room" })).toBeVisible();
-    const ws = await wsPromise;
+    await aliceWs;
     await expect(page.getByText("Live", { exact: true })).toBeVisible();
-    expect(ws.url()).toContain("/api/brunch-room/ws");
 
-    // Second participant: never reloads; relies on WebSocket invalidation pushes.
+    // Deterministic clean start even if a previous local run left a room open.
+    if (!(await page.getByRole("heading", { name: "The Brunch Room is not open yet" }).isVisible())) {
+      const take = page.getByRole("button", { name: "Take presenter" });
+      if (await take.isVisible().catch(() => false)) {
+        await take.click();
+      }
+      const close = page.getByRole("button", { name: "Close room" });
+      await expect(close).toBeVisible({ timeout: 25_000 });
+      await close.click();
+    }
+    await expect(page.getByRole("heading", { name: "The Brunch Room is not open yet" })).toBeVisible();
+
+    // Second signed-in user (Bob) and a third anonymous guest.
     const bobContext = await browser.newContext({ storageState: "test-results/e2e-bob.json" });
     const bob = await bobContext.newPage();
+    const bobLoaderHits = trackLoaderHits(bob);
+    const bobWs = roomWs(bob);
     await bob.goto("/brunch-room");
+    await bobWs;
     await expect(bob.getByText("Live", { exact: true })).toBeVisible();
 
-    const question = `What helps you debug a D1 query? ${Date.now()}`;
-    await page.getByLabel("Your question").fill(question);
-    await page.getByRole("button", { name: "Send question" }).click();
-    await expect(page.getByText(question).first()).toBeVisible();
-    await expect(bob.getByText(question).first()).toBeVisible();
-    await expect(page.getByText(/In the room \([1-9]\d*\)/)).toBeVisible();
-    await expect(page.getByRole("heading", { name: /Hints/ })).toBeVisible();
+    // Explicit empty storageState: Playwright's browser fixture otherwise inherits
+    // the describe block's test.use({ storageState }) into browser.newContext().
+    const guestContext = await browser.newContext({
+      storageState: { cookies: [], origins: [] },
+    });
+    await guestContext.clearCookies();
+    const guest = await guestContext.newPage();
+    const guestLoaderHits = trackLoaderHits(guest);
+    const guestWs = roomWs(guest);
+    await guest.goto("/brunch-room");
+    await guestWs;
+    await expect(guest.getByText("Live", { exact: true })).toBeVisible();
 
-    // Mock only the AI endpoint (with query string) so E2E never calls external Cloudflare AI.
-    const generatedHint = "Try logging the query bindings before calling run().";
-    let sentQuestionId = false;
+    // Bob (not a host!) opens the room; presenter seat starts vacant.
+    await bob.getByRole("button", { name: "Open Brunch Room" }).click();
+    await expect(page.getByText("Room open", { exact: true })).toBeVisible();
+    await expect(bob.getByText("Room open", { exact: true })).toBeVisible();
+    await expect(guest.getByText("Room open", { exact: true })).toBeVisible();
+
+    // Opener gets no special close button and nobody is forced to present.
+    await expect(page.getByRole("button", { name: "Take presenter" })).toBeVisible();
+    await expect(bob.getByRole("button", { name: "Take presenter" })).toBeVisible();
+    await expect(bob.getByRole("button", { name: "Close room" })).toHaveCount(0);
+    await expect(guest.getByRole("button", { name: "Take presenter" })).toHaveCount(0);
+    await expect(guest.getByLabel("Your question")).toHaveCount(0);
+
+    // Alice claims presenter; Bob sees the seat occupied and Presenter badge appears.
+    await page.getByRole("button", { name: "Take presenter" }).click();
+    const participantsOn = (p: Page) => p.locator('section[aria-labelledby="participants"]');
+    await expect(page.getByText("Led by E2E Alice", { exact: true })).toBeVisible();
+    await expect(bob.getByText("Led by E2E Alice", { exact: true })).toBeVisible();
+    await expect(participantsOn(page).getByText("Presenter", { exact: true })).toBeVisible();
+    await expect(bob.getByRole("button", { name: "Take presenter" })).toHaveCount(0);
+
+    // Questions sync to presenter, other user and guest over WS only.
+    const question1 = `First live question ${Date.now()}`;
+    const question2 = `Queued live question ${Date.now() + 1}`;
+    const tableOn = (p: Page) => p.locator('section[aria-labelledby="on-the-table"]');
+    const queueOn = (p: Page) => p.locator('section[aria-labelledby="queue-heading"]');
+
+    await bob.getByLabel("Your question").fill(question1);
+    await bob.getByRole("button", { name: "Send question" }).click();
+    await expect(tableOn(page).getByText(question1)).toBeVisible();
+    await expect(tableOn(guest).getByText(question1)).toBeVisible();
+
+    await bob.getByLabel("Your question").fill(question2);
+    await bob.getByRole("button", { name: "Send question" }).click();
+    await expect(queueOn(page).getByText(question2)).toBeVisible();
+    await expect(queueOn(guest).getByText(question2)).toBeVisible();
+
+    // Only presenter sees question management controls.
+    await expect(queueOn(page).getByRole("button", { name: "Put on table" })).toBeVisible();
+    await expect(queueOn(bob).getByRole("button", { name: "Put on table" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Mark answered" })).toBeVisible();
+
+    // Promoting question2 demotes question1 back to queue (for everyone over WS).
+    await queueOn(page).getByRole("button", { name: "Put on table" }).click();
+    await expect(tableOn(page).getByText(question2)).toBeVisible();
+    await expect(tableOn(bob).getByText(question2)).toBeVisible();
+    await expect(tableOn(guest).getByText(question2)).toBeVisible();
+    await expect(queueOn(guest).getByText(question1)).toBeVisible();
+
+    // AI hint generate passes question + hints, Add hint pushes over WS.
+    const generatedHint = "Inspect the socket attachment before broadcasting state.";
+    let aiPayload: { question?: string; existingHints?: string[] } | null = null;
     await page.route(/\/api\/room-hint/, async (route) => {
-      sentQuestionId = (route.request().postData() ?? "").includes("roomQuestionId");
+      aiPayload = JSON.parse(route.request().postData() ?? "{}") as {
+        question?: string;
+        existingHints?: string[];
+      };
       await route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -163,12 +253,62 @@ test.describe("signed in as E2E Alice", () => {
     });
     await page.getByRole("button", { name: "Generate" }).click();
     await expect(page.getByLabel("Add a hint")).toHaveValue(generatedHint);
-    expect(sentQuestionId).toBe(true);
+    expect(aiPayload).toMatchObject({ question: question2, existingHints: [] });
     await page.getByRole("button", { name: "Add hint" }).click();
-    await expect(page.getByText(generatedHint).first()).toBeVisible();
-    await expect(bob.getByText(generatedHint).first()).toBeVisible();
+    await expect(page.getByText(generatedHint)).toBeVisible();
+    await expect(bob.getByText(generatedHint)).toBeVisible();
+    await expect(guest.getByText(generatedHint)).toBeVisible();
 
+    // Step down clears seat without closing room; Bob can immediately take it.
+    await page.getByRole("button", { name: "Step down" }).click();
+    await expect(page.getByText("No presenter leading right now.", { exact: true })).toBeVisible();
+    await expect(bob.getByText("Room open", { exact: true })).toBeVisible();
+    await expect(bob.getByText(generatedHint)).toBeVisible();
+
+    await bob.getByRole("button", { name: "Take presenter" }).click();
+    await expect(page.getByText("Led by E2E Bob", { exact: true })).toBeVisible();
+
+    // Brief socket drop (page reload within 15s grace) must NOT lose presenter or questions.
+    await bob.reload();
+    await expect(bob.getByText("Live", { exact: true })).toBeVisible();
+    await expect(page.getByText("Led by E2E Bob", { exact: true })).toBeVisible();
+
+    // Closing ALL of Bob's sockets starts the 15s grace timer; after expiry the
+    // seat frees up while the room and its questions stay open.
     await bobContext.close();
+    await expect(page.getByText("Led by E2E Bob", { exact: true })).toBeVisible();
+    await expect(page.getByText("No presenter leading right now.", { exact: true })).toBeVisible({
+      timeout: 25_000,
+    });
+    await expect(page.getByText("Room open", { exact: true })).toBeVisible();
+    await expect(tableOn(page).getByText(question2)).toBeVisible();
+
+    // Alice claims and closes the room -> everyone (even guest) sees closed state over WS.
+    await page.getByRole("button", { name: "Take presenter" }).click();
+    await expect(page.getByRole("button", { name: "Close room" })).toBeVisible();
+    await page.getByRole("button", { name: "Close room" }).click();
+    await expect(page.getByRole("heading", { name: "The Brunch Room is not open yet" })).toBeVisible();
+    await expect(guest.getByRole("heading", { name: "The Brunch Room is not open yet" })).toBeVisible();
+
+    // Reopening starts from a completely clean slate (pocket note was wiped).
+    await page.getByRole("button", { name: "Open Brunch Room" }).click();
+    await expect(page.getByText("Room open", { exact: true })).toBeVisible();
+    await expect(page.getByText(question1)).toHaveCount(0);
+    await expect(page.getByText(question2)).toHaveCount(0);
+    await expect(page.getByText(generatedHint)).toHaveCount(0);
+    await expect(queueOn(page).getByText("Queue (0)", { exact: true })).toBeVisible();
+
+    // Leave room closed for subsequent local runs.
+    await page.getByRole("button", { name: "Take presenter" }).click();
+    await page.getByRole("button", { name: "Close room" }).click();
+    await expect(page.getByRole("heading", { name: "The Brunch Room is not open yet" })).toBeVisible();
+
+    // None of the live updates above triggered a single HTTP loader/revalidator request.
+    expect(aliceLoaderHits).toEqual([]);
+    expect(bobLoaderHits).toEqual([]);
+    expect(guestLoaderHits).toEqual([]);
+
+    await guestContext.close();
   });
 
   test("delete dialog supports cancel, Escape and confirm for answers and questions", async ({
