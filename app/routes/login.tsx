@@ -1,13 +1,14 @@
-import { useActionData, useLoaderData } from "react-router";
-import type { Route } from "./+types/login";
+import { LoginCard } from "~/features/auth/LoginCard";
 import { createAuth } from "~/lib/auth.server";
 import { safeRedirectPath } from "~/lib/http";
-import { LoginCard } from "~/features/auth/LoginCard";
+import type { Route } from "./+types/login";
 
 export const meta = () => [{ title: "Sign in — Banki Brunch" }];
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const redirectTo = safeRedirectPath(new URL(request.url).searchParams.get("redirectTo"));
+  const redirectTo = safeRedirectPath(
+    new URL(request.url).searchParams.get("redirectTo"),
+  );
   return { redirectTo };
 }
 
@@ -31,12 +32,20 @@ export async function action({ request, context }: Route.ActionArgs) {
     // follow Location on 3xx, so forward its headers (including OAuth state cookie).
     return new Response(null, { status: 302, headers: response.headers });
   } catch {
-    return { message: "Discord sign-in is not configured yet. Please try again later." };
+    return {
+      message: "Discord sign-in is not configured yet. Please try again later.",
+    };
   }
 }
 
-export default function Login() {
-  const { redirectTo } = useLoaderData<typeof loader>();
-  const actionData = useActionData<typeof action>();
-  return <LoginCard redirectTo={redirectTo} message={actionData?.message} />;
+export default function Login({
+  loaderData,
+  actionData,
+}: Route.ComponentProps) {
+  return (
+    <LoginCard
+      redirectTo={loaderData.redirectTo}
+      message={actionData?.message}
+    />
+  );
 }

@@ -1,4 +1,4 @@
-import { Link, useLoaderData } from "react-router";
+import { Link } from "react-router";
 import { QuestionList } from "~/features/questions/QuestionList";
 import { TagHeader } from "~/features/tags/TagHeader";
 import { errorResponse } from "~/lib/http";
@@ -30,8 +30,8 @@ export async function loader({ params, context }: Route.LoaderArgs) {
   };
 }
 
-export default function TagDetail() {
-  const { tag, questions } = useLoaderData<typeof loader>();
+export default function TagDetail({ loaderData }: Route.ComponentProps) {
+  const { tag, questions } = loaderData;
 
   return (
     <div className="mx-auto max-w-3xl py-4">

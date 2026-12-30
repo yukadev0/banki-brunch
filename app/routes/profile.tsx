@@ -1,12 +1,12 @@
-import { redirect, useLoaderData } from "react-router";
-import type { Route } from "./+types/profile";
+import { redirect } from "react-router";
+import { ProfileActivity } from "~/features/profile/ProfileActivity";
+import { ProfileHeader } from "~/features/profile/ProfileHeader";
+import { ProfileStats } from "~/features/profile/ProfileStats";
 import { getSession } from "~/lib/auth.helper";
 import { errorResponse } from "~/lib/http";
 import { repos } from "~/services/deps";
 import { getProfile } from "~/services/profile.service";
-import { ProfileActivity } from "~/features/profile/ProfileActivity";
-import { ProfileHeader } from "~/features/profile/ProfileHeader";
-import { ProfileStats } from "~/features/profile/ProfileStats";
+import type { Route } from "./+types/profile";
 
 export const meta = () => [{ title: "Your Profile — Banki Brunch" }];
 
@@ -31,8 +31,8 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   };
 }
 
-export default function Profile() {
-  const { user, questions, answers, stats } = useLoaderData<typeof loader>();
+export default function Profile({ loaderData }: Route.ComponentProps) {
+  const { user, questions, answers, stats } = loaderData;
 
   return (
     <div className="space-y-8">

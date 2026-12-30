@@ -7,13 +7,8 @@ import { SiteMenu } from "./SiteMenu";
 import { useMenuDismiss } from "./useMenuDismiss";
 
 export function SiteHeader() {
-  const {
-    menuOpen,
-    setMenuOpen,
-    closeMenu,
-    menuContainerRef,
-    menuButtonRef,
-  } = useMenuDismiss();
+  const { menuOpen, setMenuOpen, closeMenu, menuContainerRef, menuButtonRef } =
+    useMenuDismiss();
 
   return (
     <header className="sticky top-0 z-20 border-b border-rule bg-bg">

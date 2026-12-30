@@ -31,7 +31,7 @@ export function SearchForm({ variant, onSubmit }: SearchFormProps) {
           placeholder={isHeader ? "Search..." : "Search questions..."}
           className={
             isHeader
-              ? "w-40 rounded-xs border border-line bg-surface py-1.5 pl-8 pr-2.5 text-xs text-fg placeholder:text-muted focus:border-accent xl:w-48"
+              ? "rounded-xs border border-line bg-surface py-1.5 pl-8 pr-2.5 text-xs text-fg placeholder:text-muted focus:border-accent"
               : "w-full rounded-xs border border-line bg-bg py-2 pl-8 pr-3 text-xs text-fg placeholder:text-muted focus:border-accent"
           }
         />

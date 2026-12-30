@@ -52,10 +52,10 @@ export function SiteMenu({ onNavigate }: SiteMenuProps) {
       </nav>
 
       <p className={sectionLabelClass}>Account</p>
-      {user && <AccountSummary user={user} />}
 
       {user ? (
         <>
+          <AccountSummary user={user} />
           <NavLink
             to="/profile"
             onClick={onNavigate}

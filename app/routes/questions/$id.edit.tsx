@@ -1,10 +1,4 @@
-import {
-  Form,
-  Link,
-  redirect,
-  useActionData,
-  useLoaderData,
-} from "react-router";
+import { Form, Link, redirect } from "react-router";
 import { Button } from "~/components/ui/Button";
 import { QuestionFormFields } from "~/features/questions/QuestionFormFields";
 import { getSession } from "~/lib/auth.helper";
@@ -34,7 +28,9 @@ export async function loader({ params, request, context }: Route.LoaderArgs) {
   const tagNames = new Set(result.value.tags);
   return {
     question: result.value,
-    tags: availableTags.filter((tag) => tagNames.has(tag.name)).map((tag) => tag.slug),
+    tags: availableTags
+      .filter((tag) => tagNames.has(tag.name))
+      .map((tag) => tag.slug),
     availableTags,
   };
 }
@@ -81,9 +77,11 @@ export async function action({ params, request, context }: Route.ActionArgs) {
   return redirect(`/questions/${params.id}`);
 }
 
-export default function EditQuestion() {
-  const { question, tags, availableTags } = useLoaderData<typeof loader>();
-  const actionData = useActionData<typeof action>();
+export default function EditQuestion({
+  loaderData,
+  actionData,
+}: Route.ComponentProps) {
+  const { question, tags, availableTags } = loaderData;
   const errors = actionData?.errors ?? {};
   const values = actionData?.values;
 

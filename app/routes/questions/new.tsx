@@ -1,4 +1,4 @@
-import { Form, Link, redirect, useActionData, useLoaderData } from "react-router";
+import { Form, Link, redirect } from "react-router";
 import { Button } from "~/components/ui/Button";
 import { QuestionFormFields } from "~/features/questions/QuestionFormFields";
 import { getSession } from "~/lib/auth.helper";
@@ -60,9 +60,10 @@ export async function action({
   return redirect(`/questions/${result.value.id}`);
 }
 
-export default function NewQuestion() {
-  const { availableTags } = useLoaderData<typeof loader>();
-  const actionData = useActionData<typeof action>();
+export default function NewQuestion({
+  loaderData,
+  actionData,
+}: Route.ComponentProps) {
   const errors = actionData && "errors" in actionData ? actionData.errors : {};
   const values =
     actionData && "values" in actionData ? actionData.values : undefined;
@@ -88,7 +89,7 @@ export default function NewQuestion() {
         <QuestionFormFields
           values={values}
           errors={errors}
-          availableTags={availableTags}
+          availableTags={loaderData.availableTags}
         />
         <div className="flex items-center gap-4 border-t border-line pt-5">
           <Button type="submit">Publish question</Button>

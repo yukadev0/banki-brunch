@@ -1,4 +1,3 @@
-import { useLoaderData } from "react-router";
 import { ActiveQuestionCard } from "~/features/brunch-room/ActiveQuestionCard";
 import { AskRoomCard } from "~/features/brunch-room/AskRoomCard";
 import { ParticipantsCard } from "~/features/brunch-room/ParticipantsCard";
@@ -8,8 +7,8 @@ import { RoomClosedState } from "~/features/brunch-room/RoomClosedState";
 import { RoomHeader } from "~/features/brunch-room/RoomHeader";
 import { RoomQueueCard } from "~/features/brunch-room/RoomQueueCard";
 import { useBrunchRoom } from "~/features/brunch-room/useBrunchRoom";
-import { BRUNCH_ROOM_TITLE } from "~/lib/brunch-room/protocol";
 import { getSession } from "~/lib/auth.helper";
+import { BRUNCH_ROOM_TITLE } from "~/lib/brunch-room/protocol";
 import type { Route } from "./+types/brunch-room";
 
 export const meta = () => [{ title: "Brunch Room — Banki Brunch" }];
@@ -29,8 +28,8 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   };
 }
 
-export default function BrunchRoom() {
-  const { userId, initialRoom, initialParticipants } = useLoaderData<typeof loader>();
+export default function BrunchRoom({ loaderData }: Route.ComponentProps) {
+  const { userId, initialRoom, initialParticipants } = loaderData;
   const { room, participants, connection, send } = useBrunchRoom({
     room: initialRoom,
     participants: initialParticipants,
@@ -54,7 +53,11 @@ export default function BrunchRoom() {
           <div className="space-y-8 lg:col-span-2">
             <ActiveQuestionCard
               activeQuestion={room.activeQuestion}
-              hints={room.activeQuestion ? (room.hintsByQuestion[room.activeQuestion.id] ?? []) : []}
+              hints={
+                room.activeQuestion
+                  ? (room.hintsByQuestion[room.activeQuestion.id] ?? [])
+                  : []
+              }
               isPresenter={isPresenter}
               send={send}
             />

@@ -1,13 +1,15 @@
-import { useLoaderData } from "react-router";
-import type { Route } from "./+types/home";
-import { TagRepository } from "~/repositories/tag/repository";
-import type { QuestionFilter } from "~/repositories/question/types";
-import { questionDeps } from "~/services/deps";
-import { listQuestions } from "~/services/question.service";
 import { HomeHero } from "~/features/home/HomeHero";
 import { HomeSidebar } from "~/features/home/HomeSidebar";
-import { QuestionFilters, questionFilters } from "~/features/questions/QuestionFilters";
+import {
+  QuestionFilters,
+  questionFilters,
+} from "~/features/questions/QuestionFilters";
 import { QuestionList } from "~/features/questions/QuestionList";
+import type { QuestionFilter } from "~/repositories/question/types";
+import { TagRepository } from "~/repositories/tag/repository";
+import { questionDeps } from "~/services/deps";
+import { listQuestions } from "~/services/question.service";
+import type { Route } from "./+types/home";
 
 export function meta() {
   return [
@@ -50,9 +52,8 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   };
 }
 
-export default function Home() {
-  const { questions, error, tags, filter, search, tagSlug, stats } =
-    useLoaderData<typeof loader>();
+export default function Home({ loaderData }: Route.ComponentProps) {
+  const { questions, error, tags, filter, search, tagSlug, stats } = loaderData;
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
@@ -63,7 +64,7 @@ export default function Home() {
           <QuestionFilters filter={filter} search={search} tagSlug={tagSlug} />
           <QuestionList
             questions={questions}
-              error={error}
+            error={error}
             empty={{
               title: "No questions yet",
               description:

@@ -1,4 +1,4 @@
-import { redirect, useLoaderData } from "react-router";
+import { redirect } from "react-router";
 import { TagGrid } from "~/features/tags/TagGrid";
 import { getSession } from "~/lib/auth.helper";
 import { errorResponse } from "~/lib/http";
@@ -30,8 +30,8 @@ export async function action({ request, context }: Route.ActionArgs) {
   return redirect("/tags");
 }
 
-export default function Tags() {
-  const { tags } = useLoaderData<typeof loader>();
+export default function Tags({ loaderData }: Route.ComponentProps) {
+  const { tags } = loaderData;
 
   return (
     <div className="mx-auto max-w-3xl py-4">

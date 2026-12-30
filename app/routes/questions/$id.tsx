@@ -1,5 +1,5 @@
 import { startTransition, useOptimistic } from "react";
-import { Link, redirect, useActionData, useLoaderData, useSubmit } from "react-router";
+import { Link, redirect, useSubmit } from "react-router";
 import { acceptAnswerAction } from "~/features/answers/actions/accept-answer.action";
 import { createAnswerAction } from "~/features/answers/actions/create-answer.action";
 import { deleteAnswerAction } from "~/features/answers/actions/delete-answer.action";
@@ -69,14 +69,16 @@ export async function action({
   throw new Response("Unknown action", { status: 400 });
 }
 
-export default function QuestionDetail() {
-  const { question, answers, viewerVote } = useLoaderData<typeof loader>();
-  const actionData = useActionData<typeof action>();
+export default function QuestionDetail({
+  loaderData,
+  actionData,
+}: Route.ComponentProps) {
+  const { question, answers, viewerVote } = loaderData;
   const submit = useSubmit();
-  const [optimisticBody, addOptimisticBody] = useOptimistic<string | null, string>(
-    null,
-    (_current, body) => body,
-  );
+  const [optimisticBody, addOptimisticBody] = useOptimistic<
+    string | null,
+    string
+  >(null, (_current, body) => body);
 
   function handleAnswerSubmit(form: HTMLFormElement) {
     const body = String(new FormData(form).get("body") ?? "").trim();
