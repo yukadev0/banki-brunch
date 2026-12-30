@@ -35,6 +35,13 @@ describe("permissions", () => {
       expect(can(null, "tag", "delete")).toBe(false);
     });
 
+    it("lets admins pass even for actions not listed for users, and denies unknown roles", () => {
+      expect(can({ id: "admin", role: "admin" }, "tag", "update")).toBe(true);
+      expect(can({ id: "admin", role: "admin" }, "answer", "accept")).toBe(true);
+      expect(can({ id: "u1", role: "unknown-role" }, "question", "create")).toBe(false);
+      expect(can({ id: "u1", role: "unknown-role" }, "tag", "delete")).toBe(false);
+    });
+
     it("checks ownership for question update/delete/accept and allows admin override", () => {
       for (const action of ["update", "delete", "accept"] as const) {
         expect(can({ id: "u1", role: "user" }, "question", action, "u1")).toBe(true);

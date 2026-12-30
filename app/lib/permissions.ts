@@ -5,21 +5,17 @@ export type Actor = {
   role?: string | null;
 };
 
+export type Role = "user" | "admin";
 export type Resource = "question" | "answer" | "tag";
 export type Action = "create" | "update" | "delete" | "accept";
 
-const rolePermissions: Record<
-  string,
-  Partial<Record<Resource, readonly Action[]>>
+const permissions: Omit<
+  Record<Role, Partial<Record<Resource, readonly Action[]>>>,
+  "admin"
 > = {
   user: {
     question: ["create", "update", "delete", "accept"],
     answer: ["create", "update", "delete"],
-  },
-  admin: {
-    question: ["create", "update", "delete", "accept"],
-    answer: ["create", "update", "delete"],
-    tag: ["delete"],
   },
 };
 
@@ -32,6 +28,14 @@ const ownershipActions: Record<Resource, readonly Action[]> = {
 export function canModify(actor: Actor | null | undefined, ownerId: string): boolean {
   if (!actor) return false;
   return actor.id === ownerId || actor.role === "admin";
+}
+
+export function isAdmin(actor: Actor | null | undefined): boolean {
+  return actor?.role === "admin";
+}
+
+function hasRolePermissions(role: string): role is keyof typeof permissions {
+  return Object.hasOwn(permissions, role);
 }
 
 /**
@@ -48,17 +52,18 @@ export function can(
   ownerId?: string,
 ): boolean {
   if (!actor) return false;
-  const allowed = rolePermissions[actor.role ?? "user"]?.[resource]?.includes(action);
+  if (isAdmin(actor)) return true;
+
+  const role = actor.role ?? "user";
+  if (!hasRolePermissions(role)) return false;
+
+  const allowed = permissions[role]?.[resource]?.includes(action) ?? false;
   if (!allowed) return false;
-  if (actor.role === "admin") return true;
+
   if (ownershipActions[resource].includes(action)) {
     return ownerId !== undefined && actor.id === ownerId;
   }
   return true;
-}
-
-export function isAdmin(actor: Actor | null | undefined): boolean {
-  return actor?.role === "admin";
 }
 
 export function assertCanModify(
