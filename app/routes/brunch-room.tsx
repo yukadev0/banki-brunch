@@ -56,7 +56,6 @@ export default function BrunchRoom() {
               activeQuestion={room.activeQuestion}
               hints={room.activeQuestion ? (room.hintsByQuestion[room.activeQuestion.id] ?? []) : []}
               isPresenter={isPresenter}
-              signedIn={signedIn}
               send={send}
             />
             <RoomQueueCard

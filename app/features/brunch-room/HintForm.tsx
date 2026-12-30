@@ -8,23 +8,20 @@ type HintFormProps = {
   questionId: string;
   questionBody: string;
   existingHints: string[];
-  signedIn: boolean;
   send: RoomCommandSender;
 };
 
+/** Rendered only for the current presenter. */
 export function HintForm({
   questionId,
   questionBody,
   existingHints,
-  signedIn,
   send,
 }: HintFormProps) {
   const [body, setBody] = useState("");
   const [generating, setGenerating] = useState(false);
   const [genError, setGenError] = useState<string | null>(null);
   const { run, pending, error } = useRoomCommand(send);
-
-  if (!signedIn) return null;
 
   async function generate() {
     if (!questionId || generating) return;

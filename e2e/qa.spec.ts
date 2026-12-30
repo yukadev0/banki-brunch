@@ -225,10 +225,15 @@ test.describe("signed in as E2E Alice", () => {
     await expect(queueOn(page).getByText(question2)).toBeVisible();
     await expect(queueOn(guest).getByText(question2)).toBeVisible();
 
-    // Only presenter sees question management controls.
+    // Only presenter sees question management and hint controls.
     await expect(queueOn(page).getByRole("button", { name: "Put on table" })).toBeVisible();
     await expect(queueOn(bob).getByRole("button", { name: "Put on table" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Mark answered" })).toBeVisible();
+    await expect(bob.getByRole("button", { name: "Mark answered" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Add hint" })).toBeVisible();
+    await expect(bob.getByRole("button", { name: "Add hint" })).toHaveCount(0);
+    await expect(guest.getByRole("button", { name: "Add hint" })).toHaveCount(0);
+    await expect(bob.getByText("Only the presenter can give hints.", { exact: true })).toBeVisible();
 
     // Promoting question2 demotes question1 back to queue (for everyone over WS).
     await queueOn(page).getByRole("button", { name: "Put on table" }).click();
@@ -259,9 +264,10 @@ test.describe("signed in as E2E Alice", () => {
     await expect(bob.getByText(generatedHint)).toBeVisible();
     await expect(guest.getByText(generatedHint)).toBeVisible();
 
-    // Step down clears seat without closing room; Bob can immediately take it.
+    // Step down clears seat without closing room; hint form closes too while hints remain visible.
     await page.getByRole("button", { name: "Step down" }).click();
     await expect(page.getByText("No presenter leading right now.", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Add hint" })).toHaveCount(0);
     await expect(bob.getByText("Room open", { exact: true })).toBeVisible();
     await expect(bob.getByText(generatedHint)).toBeVisible();
 

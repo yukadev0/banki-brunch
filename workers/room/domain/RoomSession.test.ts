@@ -100,19 +100,32 @@ describe("RoomSession", () => {
     expect(session.toSnapshot().answered.map((q) => q.id)).toEqual([qid]);
   });
 
-  it("rejects hints on answered questions and validates lengths", () => {
+  it("allows only the presenter to add hints and rejects hints on answered questions", () => {
     const session = RoomSession.create();
     expect(session.askQuestion({ id: "u1", name: "Alice" }, "short", 1_000).ok).toBe(false);
     expect(session.askQuestion({ id: "u1", name: "Alice" }, "A valid question about Workers?", 1_000).ok).toBe(true);
     const qid = session.toSnapshot().activeQuestion!.id;
 
-    expect(session.addHint({ id: "u2", name: "Bob" }, qid, "ok", 2_000).ok).toBe(false);
-    expect(session.addHint({ id: "u2", name: "Bob" }, qid, "Check ctx.storage.put()", 2_000).ok).toBe(true);
-    expect(session.toSnapshot().hintsByQuestion[qid]).toHaveLength(1);
+    // Without a presenter, nobody can add hints.
+    const noPresenter = session.addHint({ id: "u1", name: "Alice" }, qid, "Valid hint text", 1_500);
+    expect(noPresenter.ok).toBe(false);
+    if (!noPresenter.ok) expect(noPresenter.error.message).toBe("Only the presenter can give hints.");
 
     session.claimPresenter(alice);
+
+    // Non-presenter is rejected even when signed in and question is open.
+    const nonPresenter = session.addHint({ id: "u2", name: "Bob" }, qid, "Valid hint text", 2_000);
+    expect(nonPresenter.ok).toBe(false);
+    if (!nonPresenter.ok) expect(nonPresenter.error.message).toBe("Only the presenter can give hints.");
+    expect(session.toSnapshot().hintsByQuestion[qid]).toBeUndefined();
+
+    // Presenter is still subject to validation rules.
+    expect(session.addHint({ id: "u1", name: "Alice" }, qid, "ok", 2_000).ok).toBe(false);
+    expect(session.addHint({ id: "u1", name: "Alice" }, qid, "Check ctx.storage.put()", 2_000).ok).toBe(true);
+    expect(session.toSnapshot().hintsByQuestion[qid]).toHaveLength(1);
+
     session.setQuestionStatus("u1", qid, "answered");
-    const hintAfterAnswer = session.addHint({ id: "u2", name: "Bob" }, qid, "Another hint", 3_000);
+    const hintAfterAnswer = session.addHint({ id: "u1", name: "Alice" }, qid, "Another hint", 3_000);
     expect(hintAfterAnswer.ok).toBe(false);
     if (!hintAfterAnswer.ok) expect(hintAfterAnswer.error.message).toBe("That question is already answered.");
   });
@@ -160,7 +173,7 @@ describe("RoomSession", () => {
     session.claimPresenter(alice);
     session.askQuestion({ id: "u1", name: "Alice" }, "Round-trip serialization question?", 5_000);
     const qid = session.toSnapshot().activeQuestion!.id;
-    session.addHint({ id: "u2", name: "Bob" }, qid, "Serialization hint", 6_000);
+    session.addHint({ id: "u1", name: "Alice" }, qid, "Serialization hint", 6_000);
     session.markPresenterOffline(10_000);
 
     const restored = RoomSession.fromPersisted(JSON.parse(JSON.stringify(session.toPersisted())));

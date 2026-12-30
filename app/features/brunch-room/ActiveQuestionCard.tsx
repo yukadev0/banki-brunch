@@ -13,7 +13,6 @@ type ActiveQuestionCardProps = {
   activeQuestion: RoomQuestionItem | null;
   hints: RoomHintItem[];
   isPresenter: boolean;
-  signedIn: boolean;
   send: RoomCommandSender;
 };
 
@@ -21,7 +20,6 @@ export function ActiveQuestionCard({
   activeQuestion,
   hints,
   isPresenter,
-  signedIn,
   send,
 }: ActiveQuestionCardProps) {
   const statusCommand = useRoomCommand(send);
@@ -63,13 +61,18 @@ export function ActiveQuestionCard({
           </p>
 
           <HintList hints={hints} />
-          <HintForm
-            questionId={activeQuestion.id}
-            questionBody={activeQuestion.body}
-            existingHints={hints.map((hint) => hint.body)}
-            signedIn={signedIn}
-            send={send}
-          />
+          {isPresenter ? (
+            <HintForm
+              questionId={activeQuestion.id}
+              questionBody={activeQuestion.body}
+              existingHints={hints.map((hint) => hint.body)}
+              send={send}
+            />
+          ) : (
+            <p className="mt-4 border-t border-line pt-4 text-xs text-muted">
+              Only the presenter can give hints.
+            </p>
+          )}
         </>
       ) : (
         <p className="mt-4 text-sm text-muted">

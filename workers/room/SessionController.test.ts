@@ -257,16 +257,30 @@ describe("SessionController + CommandDispatcher", () => {
     await h.send(b, { type: "question.ask", requestId: "q1", body: "First question from Bob" });
     const qid = h.controller.getSnapshot().room!.activeQuestion!.id;
 
-    // Non-presenter cannot change status.
+    // Non-presenter cannot change status or add hints.
     const savesBefore = h.store.saveCalls;
     await h.send(b, { type: "question.status", requestId: "st-fail", questionId: qid, status: "answered" });
     expect(b.lastResult()).toMatchObject({ ok: false, error: "Only the presenter can do that." });
+    await h.send(b, { type: "hint.add", requestId: "hint-no-presenter", questionId: qid, body: "Hint without presenter" });
+    expect(b.lastResult()).toMatchObject({ ok: false, error: "Only the presenter can give hints." });
     expect(h.store.saveCalls).toBe(savesBefore);
 
     await h.send(a, { type: "presenter.claim", requestId: "claim" });
+    const savesAfterClaim = h.store.saveCalls;
+
+    // Even after a presenter is chosen, another user still cannot add hints.
+    await h.send(b, { type: "hint.add", requestId: "hint-non-presenter", questionId: qid, body: "Bob's hint" });
+    expect(b.lastResult()).toMatchObject({ ok: false, error: "Only the presenter can give hints." });
+    expect(h.store.saveCalls).toBe(savesAfterClaim);
+
+    // Presenter can add hints; once answered, hints are closed even for presenter.
+    await h.send(a, { type: "hint.add", requestId: "hint-ok", questionId: qid, body: "Presenter's hint" });
+    expect(a.lastResult()).toMatchObject({ requestId: "hint-ok", ok: true });
+    expect(h.controller.getSnapshot().room?.hintsByQuestion[qid]).toHaveLength(1);
+
     await h.send(a, { type: "question.status", requestId: "st-ok", questionId: qid, status: "answered" });
-    await h.send(b, { type: "hint.add", requestId: "hint-fail", questionId: qid, body: "Too late hint" });
-    expect(b.lastResult()).toMatchObject({ ok: false, error: "That question is already answered." });
+    await h.send(a, { type: "hint.add", requestId: "hint-late", questionId: qid, body: "Too late hint" });
+    expect(a.lastResult()).toMatchObject({ ok: false, error: "That question is already answered." });
   });
 
   it("holds presenter for 15s grace on last socket drop, cancels on reconnect and ignores multiple tabs", async () => {

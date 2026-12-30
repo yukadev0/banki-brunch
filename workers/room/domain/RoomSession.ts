@@ -166,6 +166,9 @@ export class RoomSession {
     body: unknown,
     nowMs: number,
   ): Result<null, AppError> {
+    if (this.presenter?.userId !== author.id) {
+      return err(new AppError("Only the presenter can give hints.", "FORBIDDEN", 403));
+    }
     const parsed = roomHintSchema.safeParse({ body });
     if (!parsed.success) {
       return err(this.validationError(parsed.error.issues[0]?.message ?? "Invalid hint."));

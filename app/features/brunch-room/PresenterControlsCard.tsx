@@ -29,6 +29,9 @@ export function PresenterControlsCard({
       <p className="mt-2 text-sm text-muted">
         {presenter ? `Led by ${presenter.name}` : "No presenter leading right now."}
       </p>
+      <p className="mt-1.5 text-xs leading-relaxed text-muted">
+        The presenter brings queued questions to the table, gives hints and can close the room.
+      </p>
 
       {signedIn && (
         <div className="mt-3 space-y-2">
