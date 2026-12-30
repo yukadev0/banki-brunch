@@ -353,6 +353,107 @@ test.describe("signed in as E2E Alice", () => {
     }
   });
 
+  test("only admins can create tags from the tags page, and created tags can be used", async ({
+    page,
+    browser,
+  }) => {
+    const stamp = Date.now();
+    const tagName = `e2e-newtag-${stamp}`;
+    const slug = tagName;
+    const description = `E2E created tag ${stamp}`;
+    const questionTitle = `Question using created tag ${stamp}`;
+
+    try {
+      // Regular user: no create form, forged POST rejected with 403.
+      await page.goto("/tags");
+      await expect(
+        page.getByRole("heading", { name: "New tag" }),
+      ).toHaveCount(0);
+      const userPost = await page.request.post("/tags", {
+        form: { intent: "create-tag", name: tagName, description },
+      });
+      expect(userPost.status()).toBe(403);
+
+      // Guest: no create form, forged POST rejected with 401.
+      const guestContext = await browser.newContext({
+        storageState: { cookies: [], origins: [] },
+      });
+      const guestPage = await guestContext.newPage();
+      await guestPage.goto("/tags");
+      await expect(
+        guestPage.getByRole("heading", { name: "New tag" }),
+      ).toHaveCount(0);
+      const guestPost = await guestContext.request.post("/tags", {
+        form: { intent: "create-tag", name: tagName },
+      });
+      expect(guestPost.status()).toBe(401);
+      await guestContext.close();
+
+      // Promote Alice to admin: create form appears and validates input.
+      runD1(`UPDATE user SET role = 'admin' WHERE id = '${E2E_ALICE}';`);
+      await page.goto("/tags");
+      await expect(
+        page.getByRole("heading", { name: "New tag" }),
+      ).toBeVisible();
+
+      await page.getByLabel("Name", { exact: true }).fill("+++");
+      await page.getByRole("button", { name: "Create tag", exact: true }).click();
+      await expect(
+        page.getByText("Tag name must include letters or numbers (a-z, 0-9)."),
+      ).toBeVisible();
+      expect(queryD1Rows(`SELECT id FROM tag WHERE slug = '${slug}'`)).toHaveLength(0);
+
+      // Valid submission creates the tag and resets the form.
+      await page.getByLabel("Name", { exact: true }).fill(tagName);
+      await page.locator("#tag-description").fill(description);
+      await page.getByRole("button", { name: "Create tag", exact: true }).click();
+
+      await expect(page).toHaveURL(/\/tags$/);
+      await expect(page.locator("#tag-name")).toHaveValue("");
+      const createdLink = page.locator(`a[href="/tags/${slug}"]`).first();
+      await expect(createdLink).toBeVisible();
+      expect(queryD1Rows(`SELECT id FROM tag WHERE slug = '${slug}'`)).toHaveLength(1);
+
+      // Duplicate submission returns 400 inline error without inserting again.
+      const dupResponse = await page.request.post("/tags", {
+        form: { intent: "create-tag", name: tagName },
+      });
+      expect(dupResponse.status()).toBe(400);
+      expect(await dupResponse.text()).toContain("This tag already exists.");
+      await page.getByLabel("Name", { exact: true }).fill(tagName);
+      await page.getByRole("button", { name: "Create tag", exact: true }).click();
+      await expect(page.getByText("This tag already exists.")).toBeVisible();
+      expect(queryD1Rows(`SELECT id FROM tag WHERE slug = '${slug}'`)).toHaveLength(1);
+
+      // Tag detail page works and TagPicker offers the newly created tag.
+      await createdLink.click();
+      await expect(page).toHaveURL(new RegExp(`/tags/${slug}$`));
+      await expect(page.getByRole("heading", { level: 1 })).toContainText(tagName);
+      await expect(page.getByText(description)).toBeVisible();
+
+      await page.goto("/questions/new");
+      const tagInput = page.getByRole("combobox", { name: /Tags/ });
+      await page.getByLabel("Title").fill(questionTitle);
+      await page
+        .getByLabel("Details")
+        .fill("Verifying a newly created tag can be attached to a real question.");
+      await tagInput.fill(tagName);
+      await page.getByRole("option", { name: tagName, exact: true }).click();
+      await page.keyboard.press("Escape");
+      await page.getByRole("button", { name: "Publish question" }).click();
+      await expect(
+        page.getByRole("heading", { name: questionTitle }),
+      ).toBeVisible();
+    } finally {
+      runD1(`
+        UPDATE user SET role = 'user' WHERE id = '${E2E_ALICE}';
+        DELETE FROM question_tag WHERE tag_id IN (SELECT id FROM tag WHERE slug = '${slug}');
+        DELETE FROM question WHERE title = '${questionTitle}';
+        DELETE FROM tag WHERE slug = '${slug}';
+      `);
+    }
+  });
+
   test("burger menu links to profile and shows account controls", async ({ page }) => {
     await page.goto("/");
     const menuButton = page.getByRole("button", { name: "Menu", exact: true });

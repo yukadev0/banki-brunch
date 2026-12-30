@@ -19,6 +19,19 @@ export const questionSchema = z.object({
   tags: questionTagsSchema,
 });
 
+export const tagSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, "Tag name is required.")
+    .max(40, "Tag name must be 40 characters or fewer."),
+  description: z
+    .string()
+    .trim()
+    .max(240, "Description must be 240 characters or fewer.")
+    .optional(),
+});
+
 export const answerSchema = z.object({
   body: z
     .string()
