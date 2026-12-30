@@ -1,5 +1,7 @@
 import { Link } from "react-router";
+import { ConfirmDialog } from "~/components/ui/ConfirmDialog";
 import { EmptyState } from "~/components/ui/EmptyState";
+import { Permission } from "~/components/ui/Permission";
 import type { TagSummary } from "~/repositories/tag/repository";
 
 export function TagGrid({ tags }: { tags: TagSummary[] }) {
@@ -25,27 +27,41 @@ export function TagGrid({ tags }: { tags: TagSummary[] }) {
   return (
     <div className="mt-8 grid border-t border-line sm:grid-cols-2 sm:gap-x-10">
       {tags.map((tag) => (
-        <Link
-          key={tag.id}
-          to={`/tags/${tag.slug}`}
-          className="group block border-b border-line py-5"
-        >
+        <div key={tag.id} className="border-b border-line py-5">
           <div className="flex items-baseline justify-between gap-4">
-            <span className="font-display text-xl font-semibold tracking-tight group-hover:text-accent">
+            <Link
+              to={`/tags/${tag.slug}`}
+              className="font-display text-xl font-semibold tracking-tight hover:text-accent"
+            >
               <span className="font-normal text-muted">#</span>
               {tag.name}
-            </span>
-            <span className="shrink-0 font-mono text-xs text-muted">
-              {tag.questionCount}{" "}
-              {tag.questionCount === 1 ? "question" : "questions"}
-            </span>
+            </Link>
+            <div className="flex shrink-0 items-center gap-4">
+              <span className="font-mono text-xs text-muted">
+                {tag.questionCount}{" "}
+                {tag.questionCount === 1 ? "question" : "questions"}
+              </span>
+              <Permission resource="tag" action="delete">
+                <ConfirmDialog
+                  title={`Delete #${tag.name}?`}
+                  description="This tag will be removed from every question that uses it. The questions themselves will not be deleted. This cannot be undone."
+                  preview={`#${tag.name}`}
+                  action="/tags"
+                  fields={{ intent: "delete-tag", tagId: tag.id }}
+                  triggerClassName="cursor-pointer font-mono text-xs text-muted underline-offset-4 hover:text-danger hover:underline"
+                />
+              </Permission>
+            </div>
           </div>
           {tag.description && (
-            <p className="mt-2 text-sm leading-relaxed text-muted">
+            <Link
+              to={`/tags/${tag.slug}`}
+              className="mt-2 block text-sm leading-relaxed text-muted hover:text-fg"
+            >
               {tag.description}
-            </p>
+            </Link>
           )}
-        </Link>
+        </div>
       ))}
     </div>
   );

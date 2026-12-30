@@ -26,6 +26,26 @@ export class TagRepository {
       .orderBy(sql`questionCount desc`, tag.name);
   }
 
+  async findById(id: string): Promise<TagSummary | null> {
+    const rows = await this.db
+      .select({
+        id: tag.id,
+        name: tag.name,
+        slug: tag.slug,
+        description: tag.description,
+        questionCount: sql<number>`(select count(*) from question_tag qt where qt.tag_id = "tag".id) as "questionCount"`,
+      })
+      .from(tag)
+      .where(eq(tag.id, id))
+      .limit(1);
+    return rows[0] ?? null;
+  }
+
+  async deleteById(id: string): Promise<void> {
+    await this.db.delete(questionTag).where(eq(questionTag.tagId, id));
+    await this.db.delete(tag).where(eq(tag.id, id));
+  }
+
   async findBySlug(slug: string): Promise<TagSummary | null> {
     const rows = await this.db
       .select({

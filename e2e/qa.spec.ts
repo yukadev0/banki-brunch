@@ -1,4 +1,21 @@
 import { expect, test, type Page } from "@playwright/test";
+import { E2E_ALICE, runD1, runWrangler } from "./helpers";
+
+function queryD1Rows<T>(sql: string): T[] {
+  const out = runWrangler([
+    "d1",
+    "execute",
+    "banki-brunch-db",
+    "--local",
+    "--json",
+    "--command",
+    sql,
+  ]);
+  const start = out.indexOf("[");
+  if (start === -1) return [];
+  const parsed = JSON.parse(out.slice(start)) as Array<{ results?: T[] }>;
+  return parsed[0]?.results ?? [];
+}
 
 function roomWs(page: Page) {
   return page.waitForEvent("websocket", {
@@ -237,6 +254,103 @@ test.describe("signed in as E2E Alice", () => {
     await expect(page.getByText("forged-junk-tag-xyz")).toHaveCount(0);
     await page.goto("/");
     await expect(page.getByText(forgedTitle)).toHaveCount(0);
+  });
+
+  test("only admins can delete tags, and <Permission>/useUser react to role changes", async ({
+    page,
+    browser,
+  }) => {
+    const stamp = Date.now();
+    const tagId = `tag-e2e-del-${stamp}`;
+    const tagName = `e2e-del-${stamp}`;
+    const questionId = `q-e2e-tag-del-${stamp}`;
+    const questionTitle = `Temp question for tag cascade ${stamp}`;
+
+    runD1(`
+      INSERT INTO question (id, author_id, title, body)
+      VALUES ('${questionId}', '${E2E_ALICE}', '${questionTitle}', 'Body for verifying tag deletion never deletes questions.');
+      INSERT INTO tag (id, name, slug, description)
+      VALUES ('${tagId}', '${tagName}', '${tagName}', 'Temporary tag for admin deletion test');
+      INSERT INTO question_tag (question_id, tag_id) VALUES ('${questionId}', '${tagId}');
+    `);
+
+    try {
+      // Regular user: tag link is visible, Delete buttons are hidden by <Permission>.
+      await page.goto("/tags");
+      await expect(page.locator(`a[href="/tags/${tagName}"]`).first()).toBeVisible();
+      await expect(page.getByRole("button", { name: "Delete", exact: true })).toHaveCount(0);
+
+      // Forged POST as a non-admin user is rejected with 403 by the server.
+      const userPost = await page.request.post("/tags", {
+        form: { intent: "delete-tag", tagId },
+      });
+      expect(userPost.status()).toBe(403);
+
+      // Guest POST (explicitly no cookies) is rejected with 401.
+      const guestContext = await browser.newContext({
+        storageState: { cookies: [], origins: [] },
+      });
+      const guestPost = await guestContext.request.post("/tags", {
+        form: { intent: "delete-tag", tagId },
+      });
+      expect(guestPost.status()).toBe(401);
+      await guestContext.close();
+
+      // Non-owner user does not see question edit controls; owner does.
+      await page.goto(`/questions/${questionId}`);
+      await expect(page.getByRole("link", { name: "Edit", exact: true })).toBeVisible();
+      const bobContext = await browser.newContext({
+        storageState: "test-results/e2e-bob.json",
+      });
+      const bob = await bobContext.newPage();
+      await bob.goto(`/questions/${questionId}`);
+      await expect(bob.getByRole("link", { name: "Edit", exact: true })).toHaveCount(0);
+      await bobContext.close();
+
+      // Promote Alice to admin in D1; useUser() reads fresh role via root loader.
+      runD1(`UPDATE user SET role = 'admin' WHERE id = '${E2E_ALICE}';`);
+      await page.goto("/tags");
+      await expect(page.getByRole("button", { name: "Delete", exact: true }).first()).toBeVisible();
+
+      const tagLink = page.locator(`a[href="/tags/${tagName}"]`).first();
+      const deleteTrigger = tagLink
+        .locator("..")
+        .getByRole("button", { name: "Delete", exact: true });
+      await deleteTrigger.click();
+      const dialog = page.getByRole("dialog", { name: `Delete #${tagName}?` });
+      await expect(dialog).toBeVisible();
+
+      // Cancel keeps the tag.
+      await dialog.getByRole("button", { name: "Cancel" }).click();
+      await expect(dialog).not.toBeVisible();
+      await expect(tagLink).toBeVisible();
+
+      // Confirm deletes the tag and its question_tag links, not the question.
+      await deleteTrigger.click();
+      await expect(dialog).toBeVisible();
+      await dialog.getByRole("button", { name: "Delete", exact: true }).click();
+
+      await expect(page.locator(`a[href="/tags/${tagName}"]`)).toHaveCount(0);
+      expect(queryD1Rows(`SELECT id FROM tag WHERE id = '${tagId}'`)).toHaveLength(0);
+      expect(queryD1Rows(`SELECT tag_id FROM question_tag WHERE tag_id = '${tagId}'`)).toHaveLength(0);
+      expect(queryD1Rows(`SELECT id FROM question WHERE id = '${questionId}'`)).toHaveLength(1);
+
+      await page.goto(`/questions/${questionId}`);
+      await expect(page.getByRole("heading", { name: questionTitle })).toBeVisible();
+      await expect(page.locator(`a[href*="tag=${tagName}"]`)).toHaveCount(0);
+
+      // Back to regular user: admin tag controls disappear again.
+      runD1(`UPDATE user SET role = 'user' WHERE id = '${E2E_ALICE}';`);
+      await page.goto("/tags");
+      await expect(page.getByRole("button", { name: "Delete", exact: true })).toHaveCount(0);
+    } finally {
+      runD1(`
+        UPDATE user SET role = 'user' WHERE id = '${E2E_ALICE}';
+        DELETE FROM question_tag WHERE question_id = '${questionId}' OR tag_id = '${tagId}';
+        DELETE FROM question WHERE id = '${questionId}';
+        DELETE FROM tag WHERE id = '${tagId}';
+      `);
+    }
   });
 
   test("burger menu links to profile and shows account controls", async ({ page }) => {
