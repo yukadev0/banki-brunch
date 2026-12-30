@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+export const questionTagsSchema = z
+  .array(z.string().trim().min(1).max(40))
+  .max(5, "Select up to 5 tags.")
+  .default([]);
+
 export const questionSchema = z.object({
   title: z
     .string()
@@ -11,7 +16,7 @@ export const questionSchema = z.object({
     .trim()
     .min(20, "Add a bit more context (at least 20 characters).")
     .max(10_000, "Body is too long."),
-  tags: z.array(z.string().trim().min(1).max(32)).max(5).default([]),
+  tags: questionTagsSchema,
 });
 
 export const answerSchema = z.object({

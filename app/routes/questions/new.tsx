@@ -1,8 +1,9 @@
-import { Form, Link, redirect, useActionData } from "react-router";
+import { Form, Link, redirect, useActionData, useLoaderData } from "react-router";
 import { Button } from "~/components/ui/Button";
 import { QuestionFormFields } from "~/features/questions/QuestionFormFields";
 import { getSession } from "~/lib/auth.helper";
 import { fieldErrors, questionSchema } from "~/lib/validation";
+import { TagRepository } from "~/repositories/tag/repository";
 import { questionDeps } from "~/services/deps";
 import { createQuestion } from "~/services/question.service";
 import type { Route } from "./+types/new";
@@ -11,13 +12,14 @@ export const meta = () => [{ title: "Ask a Question — Banki Brunch" }];
 
 type ActionData = {
   errors: Record<string, string>;
-  values: { title: string; body: string; tags: string };
+  values: { title: string; body: string; tags: string[] };
 };
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   const session = await getSession(context, request);
   if (!session) return redirect("/login?redirectTo=/questions/new");
-  return null;
+  const availableTags = await new TagRepository(context.db).findAll();
+  return { availableTags };
 }
 
 export async function action({
@@ -30,17 +32,16 @@ export async function action({
   const form = await request.formData();
   const title = String(form.get("title") ?? "");
   const body = String(form.get("body") ?? "");
-  const tagsRaw = String(form.get("tags") ?? "");
-  const tags = tagsRaw
-    .split(",")
-    .map((t) => t.trim())
+  const tags = form
+    .getAll("tags")
+    .map((value) => String(value).trim())
     .filter(Boolean);
 
   const parsed = questionSchema.safeParse({ title, body, tags });
   if (!parsed.success) {
     return {
       errors: fieldErrors(parsed.error),
-      values: { title, body, tags: tagsRaw },
+      values: { title, body, tags },
     };
   }
 
@@ -52,7 +53,7 @@ export async function action({
   if (!result.ok) {
     return {
       errors: { form: result.error.message },
-      values: { title, body, tags: tagsRaw },
+      values: { title, body, tags },
     };
   }
 
@@ -60,6 +61,7 @@ export async function action({
 }
 
 export default function NewQuestion() {
+  const { availableTags } = useLoaderData<typeof loader>();
   const actionData = useActionData<typeof action>();
   const errors = actionData && "errors" in actionData ? actionData.errors : {};
   const values =
@@ -83,7 +85,11 @@ export default function NewQuestion() {
       </div>
 
       <Form method="post" className="mt-6 space-y-6">
-        <QuestionFormFields values={values} errors={errors} />
+        <QuestionFormFields
+          values={values}
+          errors={errors}
+          availableTags={availableTags}
+        />
         <div className="flex items-center gap-4 border-t border-line pt-5">
           <Button type="submit">Publish question</Button>
           <Link

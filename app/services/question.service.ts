@@ -1,6 +1,6 @@
 import { assertCanModify, assertSignedIn, type Actor } from "~/lib/permissions";
 import { AppError, err, ok, type Result } from "~/lib/result";
-import { questionSchema } from "~/lib/validation";
+import { questionSchema, questionTagsSchema } from "~/lib/validation";
 import type { QuestionRepository } from "~/repositories/question/repository";
 import type {
   ListQuestionsOptions,
@@ -8,6 +8,7 @@ import type {
   QuestionListItem,
   UpdateQuestionInput,
 } from "~/repositories/question/types";
+import type { TagRepository } from "~/repositories/tag/repository";
 
 export type QuestionServiceDeps = {
   questions: Pick<
@@ -22,6 +23,10 @@ export type QuestionServiceDeps = {
   >;
 };
 
+export type QuestionTagDeps = QuestionServiceDeps & {
+  tags: Pick<TagRepository, "findBySlugs">;
+};
+
 export type CreateQuestionCommand = {
   title: unknown;
   body: unknown;
@@ -31,6 +36,24 @@ export type CreateQuestionCommand = {
 function toAppError(error: unknown): AppError {
   if (error instanceof AppError) return error;
   return new AppError("Something went wrong. Please try again.", "INTERNAL", 500);
+}
+
+function normalizeSlugs(slugs: string[]): string[] {
+  return [...new Set(slugs.map((s) => s.trim().toLowerCase()).filter(Boolean))];
+}
+
+async function resolveExistingTagSlugs(
+  deps: QuestionTagDeps,
+  tagSlugs: string[],
+): Promise<Result<string[]>> {
+  const unique = normalizeSlugs(tagSlugs);
+  if (unique.length === 0) return ok([]);
+  const found = await deps.tags.findBySlugs(unique);
+  const known = new Set(found.map((t) => t.slug));
+  if (unique.some((slug) => !known.has(slug))) {
+    return err(new AppError("Only existing tags can be selected.", "VALIDATION", 400));
+  }
+  return ok(unique);
 }
 
 export async function listQuestions(
@@ -58,7 +81,7 @@ export async function getQuestion(
 }
 
 export async function createQuestion(
-  deps: QuestionServiceDeps,
+  deps: QuestionTagDeps,
   actor: Actor | null | undefined,
   command: CreateQuestionCommand,
 ): Promise<Result<{ id: string }>> {
@@ -73,11 +96,14 @@ export async function createQuestion(
       return err(new AppError(parsed.error.issues[0]?.message ?? "Invalid question.", "VALIDATION", 400));
     }
 
+    const tagSlugs = await resolveExistingTagSlugs(deps, parsed.data.tags);
+    if (!tagSlugs.ok) return tagSlugs;
+
     const id = await deps.questions.create({
       authorId: actor.id,
       title: parsed.data.title,
       body: parsed.data.body,
-      tagNames: parsed.data.tags,
+      tagSlugs: tagSlugs.value,
     });
     return ok({ id });
   } catch (error) {
@@ -86,7 +112,7 @@ export async function createQuestion(
 }
 
 export async function updateQuestion(
-  deps: QuestionServiceDeps,
+  deps: QuestionTagDeps,
   actor: Actor | null | undefined,
   id: string,
   command: UpdateQuestionInput,
@@ -97,7 +123,20 @@ export async function updateQuestion(
     if (!existing) return err(new AppError("Question not found.", "NOT_FOUND", 404));
     assertCanModify(actor, existing.authorId);
 
-    await deps.questions.update(id, command);
+    let tagSlugs: string[] | undefined;
+    if (command.tagSlugs !== undefined) {
+      const parsedTags = questionTagsSchema.safeParse(command.tagSlugs);
+      if (!parsedTags.success) {
+        return err(
+          new AppError(parsedTags.error.issues[0]?.message ?? "Invalid tags.", "VALIDATION", 400),
+        );
+      }
+      const resolved = await resolveExistingTagSlugs(deps, parsedTags.data);
+      if (!resolved.ok) return resolved;
+      tagSlugs = resolved.value;
+    }
+
+    await deps.questions.update(id, { title: command.title, body: command.body, tagSlugs });
     return ok({ id });
   } catch (error) {
     return err(toAppError(error));

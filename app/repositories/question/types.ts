@@ -20,13 +20,13 @@ export type CreateQuestionInput = {
   authorId: string;
   title: string;
   body: string;
-  tagNames: string[];
+  tagSlugs: string[];
 };
 
 export type UpdateQuestionInput = {
   title?: string;
   body?: string;
-  tagNames?: string[];
+  tagSlugs?: string[];
 };
 
 export type QuestionFilter = "newest" | "unanswered" | "most_voted" | "solved";

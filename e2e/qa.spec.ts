@@ -91,11 +91,17 @@ test.describe("signed in as E2E Alice", () => {
     await page.goto("/questions/new");
     await page.getByLabel("Title").fill(title);
     await page.getByLabel("Details").fill("I want a repeatable way to verify migrations before deploying my Worker.");
-    await page.getByLabel("Tags").fill("cloudflare, drizzle");
+    // Tags are picked from existing tags only — no free-text tag input.
+    await expect(page.locator('input[name="tags"][type="text"]')).toHaveCount(0);
+    await page.getByRole("checkbox", { name: "cloudflare", exact: true }).check();
+    await page.getByRole("checkbox", { name: "drizzle", exact: true }).check();
     await page.getByRole("button", { name: "Publish question" }).click();
 
     await expect(page.getByRole("heading", { name: title })).toBeVisible();
     const questionUrl = page.url();
+    const detailArticle = page.locator("article").first();
+    await expect(detailArticle.locator('a[href="/?tag=cloudflare"]')).toBeVisible();
+    await expect(detailArticle.locator('a[href="/?tag=drizzle"]')).toBeVisible();
 
     const bobContext = await browser.newContext({ storageState: "test-results/e2e-bob.json" });
     const bob = await bobContext.newPage();
@@ -122,6 +128,67 @@ test.describe("signed in as E2E Alice", () => {
     await expect(page.getByRole("link", { name: title })).toBeVisible();
 
     await bobContext.close();
+  });
+
+  test("allows only existing tags on create, edit and forged POST requests", async ({ page }) => {
+    const tagBoxes = page.locator('input[name="tags"][type="checkbox"]');
+    await page.goto("/questions/new");
+    await expect(page.locator('input[name="tags"]:not([type="checkbox"])')).toHaveCount(0);
+    await expect(tagBoxes.first()).toBeVisible();
+
+    const title = `Existing tags only question ${Date.now()}`;
+    await page.getByLabel("Title").fill(title);
+    await page.getByLabel("Details").fill("Verifying that questions can only use tags from the existing list.");
+
+    // More than 5 tags is rejected with a clear error and keeps selections intact.
+    const sixTags = ["cloudflare", "drizzle", "react", "typescript", "css", "career"];
+    for (const name of sixTags) {
+      await page.getByRole("checkbox", { name, exact: true }).check();
+    }
+    await page.getByRole("button", { name: "Publish question" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "Select up to 5 tags." })).toBeVisible();
+    for (const name of sixTags) {
+      await expect(page.getByRole("checkbox", { name, exact: true })).toBeChecked();
+    }
+
+    // Narrow down to two tags and publish.
+    for (const name of ["react", "typescript", "css", "career"]) {
+      await page.getByRole("checkbox", { name, exact: true }).uncheck();
+    }
+    await page.getByRole("button", { name: "Publish question" }).click();
+    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+    const questionUrl = page.url();
+    await expect(page.locator("article").first().locator('a[href="/?tag=cloudflare"]')).toBeVisible();
+    await expect(page.locator("article").first().locator('a[href="/?tag=drizzle"]')).toBeVisible();
+
+    // Edit page pre-selects current tags as checkboxes and updates them from the list.
+    await page.goto(`${questionUrl}/edit`);
+    await expect(page.getByRole("checkbox", { name: "cloudflare", exact: true })).toBeChecked();
+    await expect(page.getByRole("checkbox", { name: "drizzle", exact: true })).toBeChecked();
+    await page.getByRole("checkbox", { name: "drizzle", exact: true }).uncheck();
+    await page.getByRole("checkbox", { name: "react", exact: true }).check();
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(page).toHaveURL(questionUrl);
+    const editedArticle = page.locator("article").first();
+    await expect(editedArticle.locator('a[href="/?tag=cloudflare"]')).toBeVisible();
+    await expect(editedArticle.locator('a[href="/?tag=react"]')).toBeVisible();
+    await expect(editedArticle.locator('a[href="/?tag=drizzle"]')).toHaveCount(0);
+
+    // Forged POST bypassing the UI cannot attach a non-existent tag or create a tag row.
+    const forgedTitle = `Forged tag attempt ${Date.now()}`;
+    const form = new FormData();
+    form.append("title", forgedTitle);
+    form.append("body", "Trying to inject a brand new tag via a direct POST request.");
+    form.append("tags", "cloudflare");
+    form.append("tags", "forged-junk-tag-xyz");
+    const response = await page.request.post("/questions/new", { form });
+    expect(new URL(response.url()).pathname).toBe("/questions/new");
+    expect(await response.text()).toContain("Only existing tags can be selected.");
+
+    await page.goto("/tags");
+    await expect(page.getByText("forged-junk-tag-xyz")).toHaveCount(0);
+    await page.goto("/");
+    await expect(page.getByText(forgedTitle)).toHaveCount(0);
   });
 
   test("burger menu links to profile and shows account controls", async ({ page }) => {

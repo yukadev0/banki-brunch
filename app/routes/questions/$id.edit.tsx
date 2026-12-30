@@ -10,7 +10,9 @@ import { QuestionFormFields } from "~/features/questions/QuestionFormFields";
 import { getSession } from "~/lib/auth.helper";
 import { errorResponse } from "~/lib/http";
 import { canModify } from "~/lib/permissions";
+import { AppError } from "~/lib/result";
 import { fieldErrors, questionSchema } from "~/lib/validation";
+import { TagRepository } from "~/repositories/tag/repository";
 import { questionDeps } from "~/services/deps";
 import { getQuestion, updateQuestion } from "~/services/question.service";
 import type { Route } from "./+types/$id.edit";
@@ -19,16 +21,21 @@ export const meta = () => [{ title: "Edit Question — Banki Brunch" }];
 
 export async function loader({ params, request, context }: Route.LoaderArgs) {
   const session = await getSession(context, request);
-  const result = await getQuestion(questionDeps(context), params.id);
+  const [result, availableTags] = await Promise.all([
+    getQuestion(questionDeps(context), params.id),
+    new TagRepository(context.db).findAll(),
+  ]);
   if (!result.ok) throw errorResponse(result.error);
   if (!canModify(session?.user ?? null, result.value.authorId)) {
     throw new Response("You do not have permission to edit this question.", {
       status: 403,
     });
   }
+  const tagNames = new Set(result.value.tags);
   return {
     question: result.value,
-    tags: result.value.tags.join(", "),
+    tags: availableTags.filter((tag) => tagNames.has(tag.name)).map((tag) => tag.slug),
+    availableTags,
   };
 }
 
@@ -39,17 +46,16 @@ export async function action({ params, request, context }: Route.ActionArgs) {
   const form = await request.formData();
   const title = String(form.get("title") ?? "");
   const body = String(form.get("body") ?? "");
-  const tagsRaw = String(form.get("tags") ?? "");
-  const tags = tagsRaw
-    .split(",")
-    .map((t) => t.trim())
+  const tags = form
+    .getAll("tags")
+    .map((value) => String(value).trim())
     .filter(Boolean);
 
   const parsed = questionSchema.safeParse({ title, body, tags });
   if (!parsed.success) {
     return {
       errors: fieldErrors(parsed.error),
-      values: { title, body, tags: tagsRaw },
+      values: { title, body, tags },
     };
   }
 
@@ -60,15 +66,23 @@ export async function action({ params, request, context }: Route.ActionArgs) {
     {
       title: parsed.data.title,
       body: parsed.data.body,
-      tagNames: parsed.data.tags,
+      tagSlugs: parsed.data.tags,
     },
   );
-  if (!result.ok) throw errorResponse(result.error);
+  if (!result.ok) {
+    if (result.error instanceof AppError && result.error.status === 400) {
+      return {
+        errors: { form: result.error.message },
+        values: { title, body, tags },
+      };
+    }
+    throw errorResponse(result.error);
+  }
   return redirect(`/questions/${params.id}`);
 }
 
 export default function EditQuestion() {
-  const { question, tags } = useLoaderData<typeof loader>();
+  const { question, tags, availableTags } = useLoaderData<typeof loader>();
   const actionData = useActionData<typeof action>();
   const errors = actionData?.errors ?? {};
   const values = actionData?.values;
@@ -93,6 +107,7 @@ export default function EditQuestion() {
             tags: values?.tags ?? tags,
           }}
           errors={errors}
+          availableTags={availableTags}
         />
         <div className="flex items-center gap-4 border-t border-line pt-5">
           <Button type="submit">Save changes</Button>

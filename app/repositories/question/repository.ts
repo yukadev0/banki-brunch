@@ -1,6 +1,7 @@
 import { and, desc, eq, sql } from "drizzle-orm";
 import type { Database } from "~/db/client";
 import { answer, question, questionTag, tag, user } from "~/db/schemas";
+import { AppError } from "~/lib/result";
 import { TagRepository } from "~/repositories/tag/repository";
 import type {
   CreateQuestionInput,
@@ -112,14 +113,19 @@ export class QuestionRepository {
     return { ...row, tags: tagsByQuestion.get(row.id) ?? [] };
   }
 
-  private async replaceTags(questionId: string, tagNames: string[]): Promise<void> {
+  private async replaceTags(questionId: string, tagSlugs: string[]): Promise<void> {
+    const unique = [...new Set(tagSlugs.map((s) => s.trim().toLowerCase()).filter(Boolean))];
+    const found = await this.tags.findBySlugs(unique);
+    const idBySlug = new Map(found.map((row) => [row.slug, row.id]));
+    if (unique.some((slug) => !idBySlug.has(slug))) {
+      throw new AppError("Only existing tags can be selected.", "VALIDATION", 400);
+    }
+
     await this.db.delete(questionTag).where(eq(questionTag.questionId, questionId));
-    const unique = [...new Set(tagNames.map((name) => name.trim()).filter(Boolean))].slice(0, 5);
-    for (const name of unique) {
-      const { id: tagId } = await this.tags.ensureByName(name);
+    for (const slug of unique) {
       await this.db
         .insert(questionTag)
-        .values({ questionId, tagId })
+        .values({ questionId, tagId: idBySlug.get(slug)! })
         .onConflictDoNothing();
     }
   }
@@ -132,7 +138,7 @@ export class QuestionRepository {
       title: input.title,
       body: input.body,
     });
-    await this.replaceTags(id, input.tagNames);
+    await this.replaceTags(id, input.tagSlugs);
     return id;
   }
 
@@ -143,7 +149,7 @@ export class QuestionRepository {
     if (input.title !== undefined) fields.title = input.title;
     if (input.body !== undefined) fields.body = input.body;
     await this.db.update(question).set(fields).where(eq(question.id, id));
-    if (input.tagNames !== undefined) await this.replaceTags(id, input.tagNames);
+    if (input.tagSlugs !== undefined) await this.replaceTags(id, input.tagSlugs);
   }
 
   async delete(id: string): Promise<void> {
