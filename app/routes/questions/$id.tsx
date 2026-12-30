@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import { startTransition, useOptimistic } from "react";
 import { Link, redirect, useSubmit } from "react-router";
 import { acceptAnswerAction } from "~/features/answers/actions/accept-answer.action";
@@ -94,9 +95,10 @@ export default function QuestionDetail({
       <div>
         <Link
           to="/"
-          className="font-mono text-xs text-muted underline-offset-4 hover:text-accent hover:underline"
+          className="inline-flex items-center gap-1.5 font-mono text-xs text-muted underline-offset-4 hover:text-accent hover:underline"
         >
-          ← Back to questions
+          <ArrowLeft size={14} strokeWidth={1.6} aria-hidden="true" className="shrink-0" />
+          Back to questions
         </Link>
 
         <QuestionDetailCard

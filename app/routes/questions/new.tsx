@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import { Form, Link, redirect } from "react-router";
 import { Button } from "~/components/ui/Button";
 import { QuestionFormFields } from "~/features/questions/QuestionFormFields";
@@ -72,9 +73,10 @@ export default function NewQuestion({
     <div className="mx-auto max-w-2xl py-4">
       <Link
         to="/"
-        className="font-mono text-xs text-muted underline-offset-4 hover:text-accent hover:underline"
+        className="inline-flex items-center gap-1.5 font-mono text-xs text-muted underline-offset-4 hover:text-accent hover:underline"
       >
-        ← Back to questions
+        <ArrowLeft size={14} strokeWidth={1.6} aria-hidden="true" className="shrink-0" />
+        Back to questions
       </Link>
       <div className="mt-4 border-b border-rule pb-5">
         <h1 className="font-display text-4xl font-semibold tracking-tight">

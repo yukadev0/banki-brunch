@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router";
 import { QuestionList } from "~/features/questions/QuestionList";
 import { TagHeader } from "~/features/tags/TagHeader";
@@ -37,9 +38,10 @@ export default function TagDetail({ loaderData }: Route.ComponentProps) {
     <div className="mx-auto max-w-3xl py-4">
       <Link
         to="/tags"
-        className="font-mono text-xs text-muted underline-offset-4 hover:text-accent hover:underline"
+        className="inline-flex items-center gap-1.5 font-mono text-xs text-muted underline-offset-4 hover:text-accent hover:underline"
       >
-        ← All tags
+        <ArrowLeft size={14} strokeWidth={1.6} aria-hidden="true" className="shrink-0" />
+        All tags
       </Link>
 
       <TagHeader tag={tag} />
@@ -51,7 +53,6 @@ export default function TagDetail({ loaderData }: Route.ComponentProps) {
             title: "No questions with this tag yet",
             description: "Start the conversation for this topic.",
             actionLabel: "Ask a Question",
-            showArrow: false,
           }}
         />
       </div>

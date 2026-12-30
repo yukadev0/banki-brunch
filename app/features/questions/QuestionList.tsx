@@ -11,7 +11,6 @@ type QuestionListProps = {
     title: string;
     description: string;
     actionLabel: string;
-    showArrow?: boolean;
   };
 };
 

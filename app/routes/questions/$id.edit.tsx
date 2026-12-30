@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import { Form, Link, redirect } from "react-router";
 import { Button } from "~/components/ui/Button";
 import { QuestionFormFields } from "~/features/questions/QuestionFormFields";
@@ -89,9 +90,10 @@ export default function EditQuestion({
     <div className="mx-auto max-w-2xl py-4">
       <Link
         to={`/questions/${question.id}`}
-        className="font-mono text-xs text-muted underline-offset-4 hover:text-accent hover:underline"
+        className="inline-flex items-center gap-1.5 font-mono text-xs text-muted underline-offset-4 hover:text-accent hover:underline"
       >
-        ← Back to question
+        <ArrowLeft size={14} strokeWidth={1.6} aria-hidden="true" className="shrink-0" />
+        Back to question
       </Link>
       <h1 className="mt-4 border-b border-rule pb-5 font-display text-4xl font-semibold tracking-tight">
         Edit Question

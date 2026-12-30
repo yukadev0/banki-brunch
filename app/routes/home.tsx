@@ -72,7 +72,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                   ? "Nothing matches these filters yet. Try another filter or ask the first question."
                   : "Be the first to start a conversation. Ask about code, career, tools, or anything worth unpacking.",
               actionLabel: "Ask the first question",
-              showArrow: true,
             }}
           />
         </section>

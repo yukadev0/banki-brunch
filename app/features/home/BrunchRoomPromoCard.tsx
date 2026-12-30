@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import { Link } from "react-router";
 
 export function BrunchRoomPromoCard() {
@@ -10,9 +11,10 @@ export function BrunchRoomPromoCard() {
       </p>
       <Link
         to="/brunch-room"
-        className="mt-4 inline-block border-b border-accent pb-0.5 text-sm font-medium text-accent hover:text-accent-hover"
+        className="mt-4 inline-flex items-center gap-1.5 border-b border-accent pb-0.5 text-sm font-medium text-accent hover:text-accent-hover"
       >
-        Open the room →
+        Open the room
+        <ArrowRight size={14} strokeWidth={1.6} aria-hidden="true" className="shrink-0" />
       </Link>
     </div>
   );
