@@ -83,21 +83,3 @@ INSERT OR IGNORE INTO vote (id, user_id, target_type, target_id, value, created_
   ('demo-v18', 'demo-ada', 'question', 'demo-q5', 1, (unixepoch() * 1000) - 3000000),
   ('demo-v19', 'demo-can', 'question', 'demo-q5', 1, (unixepoch() * 1000) - 2000000),
   ('demo-v20', 'demo-ada', 'question', 'demo-q6', 1, (unixepoch() * 1000) - 1000000);
-
-INSERT OR IGNORE INTO brunch_room (id, title, host_id, status, created_at) VALUES
-  ('main', 'Sunday Brunch Room', 'demo-ada', 'open', (unixepoch() * 1000) - 3600000);
-
-INSERT OR IGNORE INTO room_participant (room_id, user_id, joined_at, last_seen_at) VALUES
-  ('main', 'demo-ada', (unixepoch() * 1000) - 3500000, (unixepoch() * 1000) - 5000),
-  ('main', 'demo-mert', (unixepoch() * 1000) - 3300000, (unixepoch() * 1000) - 20000),
-  ('main', 'demo-selin', (unixepoch() * 1000) - 3000000, (unixepoch() * 1000) - 40000);
-
-INSERT OR IGNORE INTO room_question (id, room_id, author_id, body, status, created_at) VALUES
-  ('demo-rq1', 'main', 'demo-mert', 'When two users submit answers at the same moment in the Brunch Room, how should the queue decide the next active question?', 'active', (unixepoch() * 1000) - 2400000),
-  ('demo-rq2', 'main', 'demo-selin', 'Is 2-second polling enough for a 20-person study room, or is Durable Objects + WebSockets worth the extra setup?', 'queued', (unixepoch() * 1000) - 1800000),
-  ('demo-rq3', 'main', 'demo-can', 'What is a clean way to run Drizzle migrations automatically on Cloudflare deploys?', 'queued', (unixepoch() * 1000) - 900000),
-  ('demo-rq0', 'main', 'demo-selin', 'Should session cookies stay HttpOnly when React Router loaders read the user on the server?', 'answered', (unixepoch() * 1000) - 3200000);
-
-INSERT OR IGNORE INTO room_hint (id, room_question_id, author_id, body, created_at) VALUES
-  ('demo-rh1', 'demo-rq1', 'demo-ada', 'Think about what already orders the table: created_at is monotonic enough if you only promote from queued inside a host transaction.', (unixepoch() * 1000) - 2000000),
-  ('demo-rh2', 'demo-rq1', 'demo-selin', 'One constraint that helps: only one question can have status = active, so promoting one can demote or skip others first.', (unixepoch() * 1000) - 1500000);

@@ -174,77 +174,10 @@ export const vote = sqliteTable(
   ],
 );
 
-// --- Brunch Room tables ---
-
-export const brunchRoom = sqliteTable("brunch_room", {
-  id: text("id").primaryKey(),
-  title: text("title").notNull(),
-  hostId: text("host_id")
-    .notNull()
-    .references(() => user.id, { onDelete: "cascade" }),
-  status: text("status", { enum: ["open", "closed"] }).notNull().default("open"),
-  createdAt: createdAt(),
-});
-
-export const roomParticipant = sqliteTable(
-  "room_participant",
-  {
-    roomId: text("room_id")
-      .notNull()
-      .references(() => brunchRoom.id, { onDelete: "cascade" }),
-    userId: text("user_id")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
-    joinedAt: createdAt("joined_at"),
-    lastSeenAt: integer("last_seen_at", { mode: "timestamp_ms" })
-      .notNull()
-      .default(sql`(unixepoch() * 1000)`),
-  },
-  (table) => [primaryKey({ columns: [table.roomId, table.userId] })],
-);
-
-export const roomQuestion = sqliteTable(
-  "room_question",
-  {
-    id: text("id").primaryKey(),
-    roomId: text("room_id")
-      .notNull()
-      .references(() => brunchRoom.id, { onDelete: "cascade" }),
-    authorId: text("author_id")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
-    body: text("body").notNull(),
-    status: text("status", { enum: ["queued", "active", "answered"] })
-      .notNull()
-      .default("queued"),
-    createdAt: createdAt(),
-  },
-  (table) => [index("room_question_room_idx").on(table.roomId)],
-);
-
-export const roomHint = sqliteTable(
-  "room_hint",
-  {
-    id: text("id").primaryKey(),
-    roomQuestionId: text("room_question_id")
-      .notNull()
-      .references(() => roomQuestion.id, { onDelete: "cascade" }),
-    authorId: text("author_id")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
-    body: text("body").notNull(),
-    createdAt: createdAt(),
-  },
-  (table) => [index("room_hint_question_idx").on(table.roomQuestionId)],
-);
-
 export const userRelations = relations(user, ({ many }) => ({
   questions: many(question),
   answers: many(answer),
   votes: many(vote),
-  roomParticipations: many(roomParticipant),
-  roomQuestions: many(roomQuestion),
-  roomHints: many(roomHint),
 }));
 
 export const questionRelations = relations(question, ({ one, many }) => ({
