@@ -1,6 +1,5 @@
 import { useLoaderData } from "react-router";
 import type { Route } from "./+types/home";
-import { getSession } from "~/lib/auth.helper";
 import { TagRepository } from "~/repositories/tag/repository";
 import type { QuestionFilter } from "~/repositories/question/types";
 import { questionDeps } from "~/services/deps";
@@ -30,8 +29,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const search = params.get("q")?.trim() || undefined;
   const tagSlug = params.get("tag")?.trim().toLowerCase() || undefined;
 
-  const [session, result, tags] = await Promise.all([
-    getSession(context, request),
+  const [result, tags] = await Promise.all([
     listQuestions(questionDeps(context), { filter, search, tagSlug }),
     new TagRepository(context.db).findAll(),
   ]);
@@ -44,7 +42,6 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     filter,
     search,
     tagSlug,
-    signedIn: Boolean(session),
     stats: {
       questions: questions.length,
       answers: questions.reduce((sum, q) => sum + q.answerCount, 0),
@@ -54,20 +51,19 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 }
 
 export default function Home() {
-  const { questions, error, tags, filter, search, tagSlug, stats, signedIn } =
+  const { questions, error, tags, filter, search, tagSlug, stats } =
     useLoaderData<typeof loader>();
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div>
-        <HomeHero signedIn={signedIn} stats={stats} />
+        <HomeHero stats={stats} />
 
         <section className="mt-8" aria-label="Questions">
           <QuestionFilters filter={filter} search={search} tagSlug={tagSlug} />
           <QuestionList
             questions={questions}
-            signedIn={signedIn}
-            error={error}
+              error={error}
             empty={{
               title: "No questions yet",
               description:

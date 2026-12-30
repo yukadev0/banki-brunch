@@ -4,10 +4,9 @@ import { cn } from "~/lib/utils";
 import { navItems } from "./nav";
 import { SearchForm } from "./SearchForm";
 import { SiteMenu } from "./SiteMenu";
-import type { ShellUser } from "./types";
 import { useMenuDismiss } from "./useMenuDismiss";
 
-export function SiteHeader({ user }: { user?: ShellUser | null }) {
+export function SiteHeader() {
   const {
     menuOpen,
     setMenuOpen,
@@ -86,7 +85,7 @@ export function SiteHeader({ user }: { user?: ShellUser | null }) {
               )}
             </button>
 
-            {menuOpen && <SiteMenu user={user} onNavigate={closeMenu} />}
+            {menuOpen && <SiteMenu onNavigate={closeMenu} />}
           </div>
         </div>
       </div>

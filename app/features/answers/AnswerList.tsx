@@ -1,21 +1,13 @@
 import { EmptyState } from "~/components/ui/EmptyState";
-import { canModify, type Actor } from "~/lib/permissions";
 import type { AnswerListItem } from "~/repositories/answer/repository";
 import { AnswerCard } from "./AnswerCard";
 
 type AnswerListProps = {
   answers: AnswerListItem[];
-  signedIn: boolean;
-  canEditQuestion: boolean;
-  actor: Actor | null;
+  questionAuthorId: string;
 };
 
-export function AnswerList({
-  answers,
-  signedIn,
-  canEditQuestion,
-  actor,
-}: AnswerListProps) {
+export function AnswerList({ answers, questionAuthorId }: AnswerListProps) {
   return (
     <section id="answers" className="mt-10" aria-label="Answers">
       <h2 className="border-b border-rule pb-2.5 font-display text-xl font-semibold tracking-tight">
@@ -35,9 +27,7 @@ export function AnswerList({
             <AnswerCard
               key={answer.id}
               answer={answer}
-              signedIn={signedIn}
-              canEditQuestion={canEditQuestion}
-              canEditAnswer={canModify(actor, answer.authorId)}
+              questionAuthorId={questionAuthorId}
             />
           ))}
         </div>

@@ -1,5 +1,6 @@
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { Link, useFetcher } from "react-router";
+import { useUser } from "~/lib/user-context";
 import { cn } from "~/lib/utils";
 import type { VoteTargetType } from "~/repositories/vote/repository";
 
@@ -8,7 +9,6 @@ type VoteControlProps = {
   targetId: string;
   score: number;
   viewerVote: -1 | 0 | 1;
-  signedIn: boolean;
 };
 
 export function VoteControl({
@@ -16,8 +16,8 @@ export function VoteControl({
   targetId,
   score,
   viewerVote,
-  signedIn,
 }: VoteControlProps) {
+  const signedIn = Boolean(useUser());
   const fetcher = useFetcher<{
     score?: number;
     viewerVote?: -1 | 0 | 1;

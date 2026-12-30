@@ -1,17 +1,18 @@
 import { LogIn, LogOut, User } from "lucide-react";
 import { Form, Link, NavLink } from "react-router";
 import { ThemeToggle } from "~/components/ui/ThemeToggle";
+import { useUser } from "~/lib/user-context";
 import { cn } from "~/lib/utils";
 import { menuRowClass, navItems, sectionLabelClass } from "./nav";
 import { SearchForm } from "./SearchForm";
 import type { ShellUser } from "./types";
 
 type SiteMenuProps = {
-  user?: ShellUser | null;
   onNavigate: () => void;
 };
 
-export function SiteMenu({ user, onNavigate }: SiteMenuProps) {
+export function SiteMenu({ onNavigate }: SiteMenuProps) {
+  const user = useUser();
   return (
     <div
       id="site-menu"

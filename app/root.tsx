@@ -14,6 +14,7 @@ import "./app.css";
 import AppShell from "./components/AppShell";
 import { getSession } from "./lib/auth.helper";
 import { setTheme, THEME_INIT_SCRIPT, THEME_STORAGE_KEY } from "./lib/theme";
+import { UserProvider } from "./lib/user-context";
 
 export const links: Route.LinksFunction = () => [];
 
@@ -24,7 +25,9 @@ export async function loader({ request, context }: Route.LoaderArgs) {
       ? {
           id: session.user.id,
           name: session.user.name,
+          email: session.user.email,
           image: session.user.image,
+          role: session.user.role ?? "user",
         }
       : null,
   };
@@ -66,9 +69,11 @@ export default function App() {
   const { user } = useRouteLoaderData<typeof loader>("root") ?? { user: null };
 
   return (
-    <AppShell user={user}>
-      <Outlet />
-    </AppShell>
+    <UserProvider user={user}>
+      <AppShell>
+        <Outlet />
+      </AppShell>
+    </UserProvider>
   );
 }
 

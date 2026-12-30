@@ -1,6 +1,7 @@
 import { Form } from "react-router";
 import { Badge } from "~/components/ui/Badge";
 import { ConfirmDialog } from "~/components/ui/ConfirmDialog";
+import { Permission } from "~/components/ui/Permission";
 import { VoteControl } from "~/components/VoteControl";
 import { formatDate } from "~/lib/http";
 import { cn } from "~/lib/utils";
@@ -8,17 +9,10 @@ import type { AnswerListItem } from "~/repositories/answer/repository";
 
 type AnswerCardProps = {
   answer: AnswerListItem;
-  signedIn: boolean;
-  canEditQuestion: boolean;
-  canEditAnswer: boolean;
+  questionAuthorId: string;
 };
 
-export function AnswerCard({
-  answer,
-  signedIn,
-  canEditQuestion,
-  canEditAnswer,
-}: AnswerCardProps) {
+export function AnswerCard({ answer, questionAuthorId }: AnswerCardProps) {
   return (
     <article
       className={cn(
@@ -34,7 +28,6 @@ export function AnswerCard({
           targetId={answer.id}
           score={answer.voteScore}
           viewerVote={answer.viewerVote}
-          signedIn={signedIn}
         />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -43,7 +36,7 @@ export function AnswerCard({
               <span className="font-mono text-[11px]">{formatDate(answer.createdAt)}</span>
               {answer.isAccepted && <Badge tone="success">Accepted answer</Badge>}
             </div>
-            {canEditQuestion && (
+            <Permission resource="question" action="accept" ownerId={questionAuthorId}>
               <Form method="post">
                 <input type="hidden" name="intent" value="accept-answer" />
                 <input
@@ -58,22 +51,25 @@ export function AnswerCard({
                   {answer.isAccepted ? "Unmark solved" : "Mark as solved"}
                 </button>
               </Form>
-            )}
+            </Permission>
           </div>
           <div className="mt-3 whitespace-pre-wrap text-[15px] leading-[1.7] text-fg">
             {answer.body}
           </div>
-          {canEditAnswer && (
-            <div className="mt-3 flex items-center gap-3">
-              <ConfirmDialog
-                title="Delete this answer?"
-                description="This answer and its votes will be permanently removed. This cannot be undone."
-                preview={answer.body}
-                fields={{ intent: "delete-answer", answerId: answer.id }}
-                triggerClassName="cursor-pointer text-xs text-muted underline-offset-4 hover:text-danger hover:underline"
-              />
-            </div>
-          )}
+          <Permission
+            resource="answer"
+            action="delete"
+            ownerId={answer.authorId}
+            className="mt-3 flex items-center gap-3"
+          >
+            <ConfirmDialog
+              title="Delete this answer?"
+              description="This answer and its votes will be permanently removed. This cannot be undone."
+              preview={answer.body}
+              fields={{ intent: "delete-answer", answerId: answer.id }}
+              triggerClassName="cursor-pointer text-xs text-muted underline-offset-4 hover:text-danger hover:underline"
+            />
+          </Permission>
         </div>
       </div>
     </article>

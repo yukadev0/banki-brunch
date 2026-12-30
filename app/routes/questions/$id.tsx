@@ -11,7 +11,6 @@ import { QuestionDetailCard } from "~/features/questions/QuestionDetailCard";
 import { QuestionMetaPanel } from "~/features/questions/QuestionMetaPanel";
 import { getSession } from "~/lib/auth.helper";
 import { errorResponse } from "~/lib/http";
-import { canModify } from "~/lib/permissions";
 import { repos } from "~/services/deps";
 import { getQuestion } from "~/services/question.service";
 import type { Route } from "./+types/$id";
@@ -39,14 +38,10 @@ export async function loader({ params, request, context }: Route.LoaderArgs) {
       : Promise.resolve(0),
   ]);
 
-  const actor = session?.user ?? null;
   return {
     question: result.value,
     answers,
     viewerVote: viewerVote as -1 | 0 | 1,
-    signedIn: Boolean(session),
-    canEditQuestion: canModify(actor, result.value.authorId),
-    actor,
   };
 }
 
@@ -75,8 +70,7 @@ export async function action({
 }
 
 export default function QuestionDetail() {
-  const { question, answers, viewerVote, signedIn, canEditQuestion, actor } =
-    useLoaderData<typeof loader>();
+  const { question, answers, viewerVote } = useLoaderData<typeof loader>();
   const actionData = useActionData<typeof action>();
   const submit = useSubmit();
   const [optimisticBody, addOptimisticBody] = useOptimistic<string | null, string>(
@@ -106,15 +100,11 @@ export default function QuestionDetail() {
         <QuestionDetailCard
           question={question}
           viewerVote={viewerVote}
-          signedIn={signedIn}
-          canEdit={canEditQuestion}
         />
 
         <AnswerList
           answers={answers}
-          signedIn={signedIn}
-          canEditQuestion={canEditQuestion}
-          actor={actor}
+          questionAuthorId={question.authorId}
         />
 
         <div className="mt-6">
@@ -130,7 +120,6 @@ export default function QuestionDetail() {
           )}
           <AnswerForm
             questionId={question.id}
-            signedIn={signedIn}
             errors={actionData?.errors ?? {}}
             onSubmitAnswer={handleAnswerSubmit}
           />

@@ -1,11 +1,11 @@
 import { Link } from "react-router";
 import { QuestionCard } from "~/components/QuestionCard";
 import { EmptyState } from "~/components/ui/EmptyState";
+import { useUser } from "~/lib/user-context";
 import type { QuestionListItem } from "~/repositories/question/types";
 
 type QuestionListProps = {
   questions: QuestionListItem[];
-  signedIn: boolean;
   error?: string | null;
   empty?: {
     title: string;
@@ -17,10 +17,10 @@ type QuestionListProps = {
 
 export function QuestionList({
   questions,
-  signedIn,
   error,
   empty,
 }: QuestionListProps) {
+  const signedIn = Boolean(useUser());
   return (
     <>
       {error && (

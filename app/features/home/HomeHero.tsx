@@ -1,7 +1,7 @@
 import { Link } from "react-router";
+import { useUser } from "~/lib/user-context";
 
 type HomeHeroProps = {
-  signedIn: boolean;
   stats: {
     questions: number;
     answers: number;
@@ -9,7 +9,8 @@ type HomeHeroProps = {
   };
 };
 
-export function HomeHero({ signedIn, stats }: HomeHeroProps) {
+export function HomeHero({ stats }: HomeHeroProps) {
+  const signedIn = Boolean(useUser());
   return (
     <section className="border-b border-rule pb-8">
       <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">

@@ -1,20 +1,20 @@
 import { Form, Link } from "react-router";
 import { Button } from "~/components/ui/Button";
 import { FieldError, Textarea } from "~/components/ui/Input";
+import { useUser } from "~/lib/user-context";
 
 type AnswerFormProps = {
   questionId: string;
-  signedIn: boolean;
   errors: Record<string, string>;
   onSubmitAnswer: (form: HTMLFormElement) => void;
 };
 
 export function AnswerForm({
   questionId,
-  signedIn,
   errors,
   onSubmitAnswer,
 }: AnswerFormProps) {
+  const signedIn = Boolean(useUser());
   if (!signedIn) {
     return (
       <div className="flex flex-wrap items-center justify-between gap-4 border-y border-line py-6">
