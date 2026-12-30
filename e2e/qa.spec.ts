@@ -91,10 +91,14 @@ test.describe("signed in as E2E Alice", () => {
     await page.goto("/questions/new");
     await page.getByLabel("Title").fill(title);
     await page.getByLabel("Details").fill("I want a repeatable way to verify migrations before deploying my Worker.");
-    // Tags are picked from existing tags only — no free-text tag input.
+    // Tags are searched and picked from existing tags only — no free-text tag input.
+    const tagInput = page.getByRole("combobox", { name: /Tags/ });
     await expect(page.locator('input[name="tags"][type="text"]')).toHaveCount(0);
-    await page.getByRole("checkbox", { name: "cloudflare", exact: true }).check();
-    await page.getByRole("checkbox", { name: "drizzle", exact: true }).check();
+    await tagInput.fill("cloud");
+    await page.getByRole("option", { name: "cloudflare", exact: true }).click();
+    await tagInput.fill("driz");
+    await page.getByRole("option", { name: "drizzle", exact: true }).click();
+    await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Publish question" }).click();
 
     await expect(page.getByRole("heading", { name: title })).toBeVisible();
@@ -130,43 +134,76 @@ test.describe("signed in as E2E Alice", () => {
     await bobContext.close();
   });
 
-  test("allows only existing tags on create, edit and forged POST requests", async ({ page }) => {
-    const tagBoxes = page.locator('input[name="tags"][type="checkbox"]');
+  test("tag combobox picks only existing tags with keyboard, chip removal, 5-tag cap and server checks", async ({
+    page,
+  }) => {
     await page.goto("/questions/new");
-    await expect(page.locator('input[name="tags"]:not([type="checkbox"])')).toHaveCount(0);
-    await expect(tagBoxes.first()).toBeVisible();
+    const tagInput = page.getByRole("combobox", { name: /Tags/ });
+    const hiddenTagInputs = page.locator('input[type="hidden"][name="tags"]');
+    await expect(page.locator('input[name="tags"][type="text"]')).toHaveCount(0);
+    await expect(tagInput).toBeVisible();
 
-    const title = `Existing tags only question ${Date.now()}`;
-    await page.getByLabel("Title").fill(title);
-    await page.getByLabel("Details").fill("Verifying that questions can only use tags from the existing list.");
+    // Keyboard navigation: ArrowDown + Enter selects an existing suggestion, Backspace removes it.
+    await tagInput.click();
+    await expect(page.getByRole("listbox")).toBeVisible();
+    await tagInput.press("ArrowDown");
+    await tagInput.press("Enter");
+    await expect(hiddenTagInputs).toHaveCount(1);
+    await tagInput.press("Backspace");
+    await expect(hiddenTagInputs).toHaveCount(0);
 
-    // More than 5 tags is rejected with a clear error and keeps selections intact.
-    const sixTags = ["cloudflare", "drizzle", "react", "typescript", "css", "career"];
-    for (const name of sixTags) {
-      await page.getByRole("checkbox", { name, exact: true }).check();
+    // Typing a non-existent tag and pressing Enter neither creates a chip nor submits the form.
+    await tagInput.fill("totally-not-a-tag-xyz");
+    await expect(page.getByText(/No existing tags match/)).toBeVisible();
+    await tagInput.press("Enter");
+    await expect(page).toHaveURL(/\/questions\/new$/);
+    await expect(hiddenTagInputs).toHaveCount(0);
+
+    // Select 5 tags via typeahead; the input locks at the 5-tag cap.
+    const fiveTags = ["cloudflare", "drizzle", "typescript", "css", "react"];
+    for (const name of fiveTags) {
+      await tagInput.fill(name);
+      await page.getByRole("option", { name, exact: true }).click();
     }
+    await expect(hiddenTagInputs).toHaveCount(5);
+    await expect(tagInput).toBeDisabled();
+    await expect(tagInput).toHaveAttribute("placeholder", "Maximum 5 tags selected");
+
+    // Removing chips via their × button re-enables the input.
+    for (const name of ["css", "typescript", "react"]) {
+      await page.getByRole("button", { name: `Remove ${name} tag` }).click();
+    }
+    await expect(hiddenTagInputs).toHaveCount(2);
+    await expect(tagInput).toBeEnabled();
+
+    const title = `Tag picker question ${Date.now()}`;
+    const body = "Verifying that questions can only use tags chosen from the existing list.";
+
+    // Validation error on another field keeps the selected tag chips intact.
+    await page.getByLabel("Title").fill("short");
+    await page.getByLabel("Details").fill(body);
     await page.getByRole("button", { name: "Publish question" }).click();
-    await expect(page.getByRole("alert").filter({ hasText: "Select up to 5 tags." })).toBeVisible();
-    for (const name of sixTags) {
-      await expect(page.getByRole("checkbox", { name, exact: true })).toBeChecked();
-    }
+    await expect(page.getByRole("alert").first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Remove cloudflare tag" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Remove drizzle tag" })).toBeVisible();
 
-    // Narrow down to two tags and publish.
-    for (const name of ["react", "typescript", "css", "career"]) {
-      await page.getByRole("checkbox", { name, exact: true }).uncheck();
-    }
+    // Publish with two tags.
+    await page.getByLabel("Title").fill(title);
     await page.getByRole("button", { name: "Publish question" }).click();
     await expect(page.getByRole("heading", { name: title })).toBeVisible();
     const questionUrl = page.url();
-    await expect(page.locator("article").first().locator('a[href="/?tag=cloudflare"]')).toBeVisible();
-    await expect(page.locator("article").first().locator('a[href="/?tag=drizzle"]')).toBeVisible();
+    const detailArticle = page.locator("article").first();
+    await expect(detailArticle.locator('a[href="/?tag=cloudflare"]')).toBeVisible();
+    await expect(detailArticle.locator('a[href="/?tag=drizzle"]')).toBeVisible();
 
-    // Edit page pre-selects current tags as checkboxes and updates them from the list.
+    // Edit page pre-selects current tags as chips and updates them from the dropdown.
     await page.goto(`${questionUrl}/edit`);
-    await expect(page.getByRole("checkbox", { name: "cloudflare", exact: true })).toBeChecked();
-    await expect(page.getByRole("checkbox", { name: "drizzle", exact: true })).toBeChecked();
-    await page.getByRole("checkbox", { name: "drizzle", exact: true }).uncheck();
-    await page.getByRole("checkbox", { name: "react", exact: true }).check();
+    await expect(page.getByRole("button", { name: "Remove cloudflare tag" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Remove drizzle tag" })).toBeVisible();
+    await page.getByRole("button", { name: "Remove drizzle tag" }).click();
+    await page.getByRole("combobox", { name: /Tags/ }).fill("reac");
+    await page.getByRole("option", { name: "react", exact: true }).click();
+    await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page).toHaveURL(questionUrl);
     const editedArticle = page.locator("article").first();
@@ -184,6 +221,17 @@ test.describe("signed in as E2E Alice", () => {
     const response = await page.request.post("/questions/new", { form });
     expect(new URL(response.url()).pathname).toBe("/questions/new");
     expect(await response.text()).toContain("Only existing tags can be selected.");
+
+    // Forged POST with more than 5 tags is also rejected by the server.
+    const sixForm = new FormData();
+    sixForm.append("title", `Too many tags attempt ${Date.now()}`);
+    sixForm.append("body", "Trying to attach six tags via a direct POST request.");
+    for (const slug of ["cloudflare", "drizzle", "react", "typescript", "css", "career"]) {
+      sixForm.append("tags", slug);
+    }
+    const sixResponse = await page.request.post("/questions/new", { form: sixForm });
+    expect(new URL(sixResponse.url()).pathname).toBe("/questions/new");
+    expect(await sixResponse.text()).toContain("Select up to 5 tags.");
 
     await page.goto("/tags");
     await expect(page.getByText("forged-junk-tag-xyz")).toHaveCount(0);

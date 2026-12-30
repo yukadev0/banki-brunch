@@ -1,4 +1,6 @@
 import { FieldError, Input, Textarea } from "~/components/ui/Input";
+import { TagPicker } from "~/features/tags/TagPicker";
+import type { TagOption } from "~/lib/tag-options";
 
 export type QuestionFormValues = {
   title: string;
@@ -6,10 +8,7 @@ export type QuestionFormValues = {
   tags: string[];
 };
 
-export type AvailableTagOption = {
-  slug: string;
-  name: string;
-};
+export type AvailableTagOption = TagOption;
 
 type QuestionFormFieldsProps = {
   values?: Partial<QuestionFormValues>;
@@ -22,7 +21,7 @@ export function QuestionFormFields({
   errors,
   availableTags,
 }: QuestionFormFieldsProps) {
-  const selectedSlugs = new Set(values?.tags ?? []);
+  const selectedSlugs = values?.tags ?? [];
 
   return (
     <>
@@ -58,33 +57,19 @@ export function QuestionFormFields({
       </div>
 
       <div>
-        <p id="tags-label" className="mb-2 block text-sm font-medium">
+        <label htmlFor="tags-input" className="mb-2 block text-sm font-medium">
           Tags{" "}
           <span className="font-mono text-xs font-normal text-muted">
-            (select from existing tags, up to 5)
+            (search existing tags, up to 5)
           </span>
-        </p>
-        {availableTags.length === 0 ? (
-          <p className="text-xs text-muted">No tags are available yet.</p>
-        ) : (
-          <div role="group" aria-labelledby="tags-label" className="flex flex-wrap gap-2">
-            {availableTags.map((tag) => (
-              <label
-                key={tag.slug}
-                className="flex cursor-pointer select-none items-center gap-2 rounded-xs border border-line bg-surface px-3 py-1.5 text-sm text-muted transition-colors hover:border-accent/60 has-checked:border-accent has-checked:bg-accent-soft has-checked:text-fg"
-              >
-                <input
-                  type="checkbox"
-                  name="tags"
-                  value={tag.slug}
-                  defaultChecked={selectedSlugs.has(tag.slug)}
-                  className="size-3.5 accent-accent"
-                />
-                <span className="font-mono text-xs">{tag.name}</span>
-              </label>
-            ))}
-          </div>
-        )}
+        </label>
+        <TagPicker
+          id="tags-input"
+          availableTags={availableTags}
+          defaultSelectedSlugs={selectedSlugs}
+          maxTags={5}
+          invalid={Boolean(errors.tags)}
+        />
         <FieldError message={errors.tags} />
       </div>
 
