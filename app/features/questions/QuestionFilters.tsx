@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { routes, withSearch } from "~/lib/routes";
 import type { QuestionFilter } from "~/repositories/question/types";
 
 export const questionFilters: { key: QuestionFilter; label: string }[] = [
@@ -13,12 +14,11 @@ export function filterHref(
   search?: string,
   tagSlug?: string,
 ): string {
-  const params = new URLSearchParams();
-  if (filter !== "newest") params.set("filter", filter);
-  if (search) params.set("q", search);
-  if (tagSlug) params.set("tag", tagSlug);
-  const qs = params.toString();
-  return qs ? `/?${qs}` : "/";
+  return withSearch(routes.home, {
+    filter: filter !== "newest" ? filter : undefined,
+    q: search,
+    tag: tagSlug,
+  });
 }
 
 type QuestionFiltersProps = {
@@ -62,7 +62,7 @@ export function QuestionFilters({ filter, search, tagSlug }: QuestionFiltersProp
           {search ? <> by <strong className="font-medium text-fg">“{search}”</strong></> : null}
           {tagSlug ? <> in <strong className="font-medium text-fg">#{tagSlug}</strong></> : null}
           {" · "}
-          <Link to="/" className="text-accent underline-offset-4 hover:underline">
+          <Link to={routes.home} className="text-accent underline-offset-4 hover:underline">
             Clear filters
           </Link>
         </p>

@@ -1,14 +1,16 @@
 import { HomeHero } from "~/features/home/HomeHero";
 import { HomeSidebar } from "~/features/home/HomeSidebar";
+import { Pagination } from "~/components/ui/Pagination";
 import {
   QuestionFilters,
   questionFilters,
 } from "~/features/questions/QuestionFilters";
 import { QuestionList } from "~/features/questions/QuestionList";
-import type { QuestionFilter } from "~/repositories/question/types";
-import { TagRepository } from "~/repositories/tag/repository";
-import { questionDeps } from "~/services/deps";
-import { listQuestions } from "~/services/question.service";
+import { parsePageParam } from "~/lib/http";
+import { routes, withSearch } from "~/lib/routes";
+import { QUESTIONS_PAGE_SIZE, type QuestionFilter } from "~/repositories/question/types";
+import { repos } from "~/services/deps";
+import { listQuestionPage } from "~/services/question.service";
 import type { Route } from "./+types/home";
 
 export function meta() {
@@ -30,30 +32,37 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     : "newest";
   const search = params.get("q")?.trim() || undefined;
   const tagSlug = params.get("tag")?.trim().toLowerCase() || undefined;
+  const page = parsePageParam(params.get("page"));
 
-  const [result, tags] = await Promise.all([
-    listQuestions(questionDeps(context), { filter, search, tagSlug }),
-    new TagRepository(context.db).findAll(),
+  const r = repos(context);
+  const [result, tags, stats] = await Promise.all([
+    listQuestionPage(
+      { questions: r.questions },
+      { filter, search, tagSlug, page, pageSize: QUESTIONS_PAGE_SIZE },
+    ),
+    r.tags.findAll(),
+    r.questions.getStats(),
   ]);
 
-  const questions = result.ok ? result.value : [];
+  const questionPage = result.ok
+    ? result.value
+    : { items: [], page: 1, pageSize: QUESTIONS_PAGE_SIZE, total: 0, totalPages: 1 };
   return {
-    questions,
+    questions: questionPage.items,
+    page: questionPage.page,
+    totalPages: questionPage.totalPages,
     error: result.ok ? null : result.error.message,
     tags: tags.slice(0, 12),
     filter,
     search,
     tagSlug,
-    stats: {
-      questions: questions.length,
-      answers: questions.reduce((sum, q) => sum + q.answerCount, 0),
-      solved: questions.filter((q) => q.solvedAnswerId).length,
-    },
+    stats,
   };
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { questions, error, tags, filter, search, tagSlug, stats } = loaderData;
+  const { questions, page, totalPages, error, tags, filter, search, tagSlug, stats } =
+    loaderData;
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
@@ -73,6 +82,18 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                   : "Be the first to start a conversation. Ask about code, career, tools, or anything worth unpacking.",
               actionLabel: "Ask the first question",
             }}
+          />
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            hrefForPage={(nextPage) =>
+              withSearch(routes.home, {
+                filter: filter !== "newest" ? filter : undefined,
+                q: search,
+                tag: tagSlug,
+                page: nextPage > 1 ? nextPage : undefined,
+              })
+            }
           />
         </section>
       </div>

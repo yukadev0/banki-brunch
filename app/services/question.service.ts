@@ -3,9 +3,9 @@ import { AppError, err, ok, type Result } from "~/lib/result";
 import { questionSchema, questionTagsSchema } from "~/lib/validation";
 import type { QuestionRepository } from "~/repositories/question/repository";
 import type {
-  ListQuestionsOptions,
+  ListQuestionPageOptions,
   QuestionDetail,
-  QuestionListItem,
+  QuestionPage,
   UpdateQuestionInput,
 } from "~/repositories/question/types";
 import type { TagRepository } from "~/repositories/tag/repository";
@@ -13,7 +13,7 @@ import type { TagRepository } from "~/repositories/tag/repository";
 export type QuestionServiceDeps = {
   questions: Pick<
     QuestionRepository,
-    | "findMany"
+    | "findPage"
     | "findById"
     | "create"
     | "update"
@@ -56,12 +56,12 @@ async function resolveExistingTagSlugs(
   return ok(unique);
 }
 
-export async function listQuestions(
+export async function listQuestionPage(
   deps: QuestionServiceDeps,
-  options: ListQuestionsOptions = {},
-): Promise<Result<QuestionListItem[]>> {
+  options: ListQuestionPageOptions = {},
+): Promise<Result<QuestionPage>> {
   try {
-    return ok(await deps.questions.findMany(options));
+    return ok(await deps.questions.findPage(options));
   } catch (error) {
     return err(toAppError(error));
   }

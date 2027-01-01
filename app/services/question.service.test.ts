@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import type { QuestionDetail, QuestionListItem } from "~/repositories/question/types";
+import type { QuestionDetail } from "~/repositories/question/types";
 import {
   createQuestion,
   deleteQuestion,
+  listQuestionPage,
   markQuestionSolved,
   updateQuestion,
   type QuestionTagDeps,
@@ -33,7 +34,13 @@ const knownTags = ["cloudflare", "drizzle", "react", "typescript"];
 function fakeDeps(question: QuestionDetail | null = sample()): QuestionTagDeps {
   return {
     questions: {
-      findMany: async (): Promise<QuestionListItem[]> => (question ? [question] : []),
+      findPage: async (options) => ({
+        items: question ? [question] : [],
+        page: options?.page ?? 1,
+        pageSize: options?.pageSize ?? 10,
+        total: question ? 1 : 0,
+        totalPages: 1,
+      }),
       findById: async () => question,
       create: vi.fn(async () => "new-id"),
       update: vi.fn(async () => {}),
@@ -163,5 +170,29 @@ describe("question service", () => {
   it("accepts a valid answer", async () => {
     const result = await markQuestionSolved(fakeDeps(), { id: "u1" }, "q1", "a1");
     expect(result.ok).toBe(true);
+  });
+});
+
+describe("listQuestionPage", () => {
+  it("returns the repository page", async () => {
+    const deps = fakeDeps();
+    const spy = vi.spyOn(deps.questions, "findPage");
+    const result = await listQuestionPage(deps, { page: 2, pageSize: 10, filter: "solved" });
+    expect(result.ok).toBe(true);
+    expect(spy).toHaveBeenCalledWith({ page: 2, pageSize: 10, filter: "solved" });
+    if (result.ok) {
+      expect(result.value.page).toBe(2);
+      expect(result.value.items).toHaveLength(1);
+    }
+  });
+
+  it("converts repository failures into a Result error", async () => {
+    const deps = fakeDeps();
+    deps.questions.findPage = async () => {
+      throw new Error("D1 unavailable");
+    };
+    const result = await listQuestionPage(deps);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error.message).toBe("Something went wrong. Please try again.");
   });
 });

@@ -1,0 +1,1 @@
+CREATE INDEX `question_created_at_idx` ON `question` (`created_at`);

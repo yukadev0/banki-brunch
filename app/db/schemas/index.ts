@@ -109,7 +109,10 @@ export const question = sqliteTable(
       .notNull()
       .default(sql`(unixepoch() * 1000)`),
   },
-  (table) => [index("question_author_idx").on(table.authorId)],
+  (table) => [
+    index("question_author_idx").on(table.authorId),
+    index("question_created_at_idx").on(table.createdAt),
+  ],
 );
 
 export const answer = sqliteTable(
