@@ -5,7 +5,7 @@
   "compatibility_flags": ["nodejs_compat"],
   "main": "./workers/app.ts",
   "vars": {
-    "BETTER_AUTH_URL": "https://banki-brunch.yusufcankaya21.workers.dev"
+    "BETTER_AUTH_URL": "https://banki-brunch.yusufcankaya21.workers.dev",
   },
   "observability": {
     "enabled": true,
@@ -22,7 +22,12 @@
       },
     ],
   },
-  "migrations": [{ "new_sqlite_classes": ["RoomHub"], "tag": "v1" }],
+  "exports": {
+    "RoomHub": {
+      "type": "durable-object",
+      "storage": "sqlite",
+    },
+  },
   "d1_databases": [
     {
       "binding": "banki_brunch_db",
