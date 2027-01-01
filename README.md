@@ -7,9 +7,9 @@ A calm Q&A and live-discussion community built with React Router v7, TypeScript,
 
 ## Screenshots
 
-![Banki Brunch home](public/screenshots/home.png)
+![Banki Brunch home](docs/screenshots/home.png)
 
-![Question detail](public/screenshots/question-detail.png)
+![Question detail](docs/screenshots/question-detail.png)
 
 ## Features
 
@@ -39,6 +39,7 @@ TypeScript · React 19 · React Router v7 · Tailwind CSS v4 · Cloudflare Worke
    pnpm wrangler secret put DISCORD_CLIENT_ID
    pnpm wrangler secret put DISCORD_CLIENT_SECRET
    ```
+
    `BETTER_AUTH_URL` for production is already set to `https://banki-brunch.yusufcankaya21.workers.dev` in `wrangler.jsonc` `vars` (and overridden locally by `.dev.vars`).
 
 ## Local development
@@ -63,21 +64,22 @@ Cloudflare Workers AI has no local simulator, so in `pnpm dev` the `AI` binding 
 
 ## Scripts
 
-| Command | Purpose |
-| --- | --- |
-| `pnpm dev` | Start the local dev server (Cloudflare Vite plugin) |
-| `pnpm typecheck` | Generate Wrangler & React Router types and run `tsc -b` |
-| `pnpm test` | Run Vitest unit tests (services, permissions, theme, result) |
-| `pnpm test:e2e` | Run Playwright E2E scenarios against local D1 (builds and serves a production preview via `vite preview`, reusing an existing server on 5173 locally or starting on `E2E_PORT`; cleans up test users) |
-| `pnpm run build` | Build the production client and Worker bundle |
-| `pnpm db:generate` | Generate a new Drizzle migration from schema changes |
-| `pnpm db:migrate:local` / `db:migrate:remote` | Apply migrations to local or production D1 |
-| `pnpm db:seed:local` / `db:seed:remote` | Seed the base tag list |
-| `pnpm db:seed:demo:local` / `db:seed:demo:remote` | Seed demo users, questions, votes and Brunch Room content |
-| `pnpm run deploy` | Build and deploy the Worker with Wrangler |
+| Command                                               | Purpose                                                                                                                                                                                                   |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                                          | Start the local dev server (Cloudflare Vite plugin)                                                                                                                                                       |
+| `pnpm typecheck`                                    | Generate Wrangler & React Router types and run `tsc -b`                                                                                                                                                 |
+| `pnpm test`                                         | Run Vitest unit tests (services, permissions, theme, result)                                                                                                                                              |
+| `pnpm test:e2e`                                     | Run Playwright E2E scenarios against local D1 (builds and serves a production preview via `vite preview`, reusing an existing server on 5173 locally or starting on `E2E_PORT`; cleans up test users) |
+| `pnpm run build`                                    | Build the production client and Worker bundle                                                                                                                                                             |
+| `pnpm db:generate`                                  | Generate a new Drizzle migration from schema changes                                                                                                                                                      |
+| `pnpm db:migrate:local` / `db:migrate:remote`     | Apply migrations to local or production D1                                                                                                                                                                |
+| `pnpm db:seed:local` / `db:seed:remote`           | Seed the base tag list                                                                                                                                                                                    |
+| `pnpm db:seed:demo:local` / `db:seed:demo:remote` | Seed demo users, questions, votes and Brunch Room content                                                                                                                                                 |
+| `pnpm run deploy`                                   | Build and deploy the Worker with Wrangler                                                                                                                                                                 |
 
 ## CI
 
 GitHub Actions (`.github/workflows/ci.yml`) runs two jobs on every push to `main` and pull request:
+
 - **verify** — `pnpm install --frozen-lockfile`, `typecheck`, `test`, `build`
 - **e2e** — Playwright Chromium install and `pnpm test:e2e` against a local D1 instance (uploads traces on failure)
