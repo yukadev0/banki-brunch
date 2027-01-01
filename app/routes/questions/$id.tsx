@@ -12,6 +12,7 @@ import { QuestionDetailCard } from "~/features/questions/QuestionDetailCard";
 import { QuestionMetaPanel } from "~/features/questions/QuestionMetaPanel";
 import { getSession } from "~/lib/auth.helper";
 import { errorResponse } from "~/lib/http";
+import { routes, withSearch } from "~/lib/routes";
 import { repos } from "~/services/deps";
 import { getQuestion } from "~/services/question.service";
 import type { Route } from "./+types/$id";
@@ -54,7 +55,9 @@ export async function action({
   context,
 }: Route.ActionArgs): Promise<ActionData | Response> {
   const session = await getSession(context, request);
-  if (!session) return redirect(`/login?redirectTo=/questions/${params.id}`);
+  if (!session) {
+    return redirect(withSearch(routes.login, { redirectTo: routes.questions.detail(params.id) }));
+  }
 
   const formData = await request.formData();
   const raw = Object.fromEntries(formData);
@@ -94,7 +97,7 @@ export default function QuestionDetail({
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_260px]">
       <div>
         <Link
-          to="/"
+          to={routes.home}
           className="inline-flex items-center gap-1.5 font-mono text-xs text-muted underline-offset-4 hover:text-accent hover:underline"
         >
           <ArrowLeft size={14} strokeWidth={1.6} aria-hidden="true" className="shrink-0" />

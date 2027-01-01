@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router";
+import { routes } from "~/lib/routes";
 
 export function BrunchRoomPromoCard() {
   return (
@@ -10,7 +11,7 @@ export function BrunchRoomPromoCard() {
         Pull up a chair. Drop a question in the queue and trade hints over coffee.
       </p>
       <Link
-        to="/brunch-room"
+        to={routes.brunchRoom}
         className="mt-4 inline-flex items-center gap-1.5 border-b border-accent pb-0.5 text-sm font-medium text-accent hover:text-accent-hover"
       >
         Open the room

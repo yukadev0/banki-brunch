@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Button } from "~/components/ui/Button";
 import { Textarea } from "~/components/ui/Input";
 import type { RoomCommandSender } from "~/lib/brunch-room/protocol";
+import { routes } from "~/lib/routes";
 import { useRoomCommand } from "./useRoomCommand";
 
 type HintFormProps = {
@@ -28,7 +29,7 @@ export function HintForm({
     setGenerating(true);
     setGenError(null);
     try {
-      const res = await fetch("/api/room-hint", {
+      const res = await fetch(routes.api.roomHint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

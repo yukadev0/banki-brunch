@@ -6,6 +6,7 @@ import { getSession } from "~/lib/auth.helper";
 import { errorResponse } from "~/lib/http";
 import { canModify } from "~/lib/permissions";
 import { AppError } from "~/lib/result";
+import { routes } from "~/lib/routes";
 import { fieldErrors, questionSchema } from "~/lib/validation";
 import { TagRepository } from "~/repositories/tag/repository";
 import { questionDeps } from "~/services/deps";
@@ -38,7 +39,7 @@ export async function loader({ params, request, context }: Route.LoaderArgs) {
 
 export async function action({ params, request, context }: Route.ActionArgs) {
   const session = await getSession(context, request);
-  if (!session) return redirect("/login");
+  if (!session) return redirect(routes.login);
 
   const form = await request.formData();
   const title = String(form.get("title") ?? "");
@@ -75,7 +76,7 @@ export async function action({ params, request, context }: Route.ActionArgs) {
     }
     throw errorResponse(result.error);
   }
-  return redirect(`/questions/${params.id}`);
+  return redirect(routes.questions.detail(params.id));
 }
 
 export default function EditQuestion({
@@ -89,7 +90,7 @@ export default function EditQuestion({
   return (
     <div className="mx-auto max-w-2xl py-4">
       <Link
-        to={`/questions/${question.id}`}
+        to={routes.questions.detail(question.id)}
         className="inline-flex items-center gap-1.5 font-mono text-xs text-muted underline-offset-4 hover:text-accent hover:underline"
       >
         <ArrowLeft size={14} strokeWidth={1.6} aria-hidden="true" className="shrink-0" />
@@ -112,7 +113,7 @@ export default function EditQuestion({
         <div className="flex items-center gap-4 border-t border-line pt-5">
           <Button type="submit">Save changes</Button>
           <Link
-            to={`/questions/${question.id}`}
+            to={routes.questions.detail(question.id)}
             className="text-sm text-muted underline-offset-4 hover:text-fg hover:underline"
           >
             Cancel

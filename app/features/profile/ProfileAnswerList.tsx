@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { Badge } from "~/components/ui/Badge";
 import { formatDate } from "~/lib/http";
+import { routes } from "~/lib/routes";
 import type { ProfileData } from "~/services/profile.service";
 
 type ProfileAnswerListProps = {
@@ -22,7 +23,7 @@ export function ProfileAnswerList({ answers }: ProfileAnswerListProps) {
           {answers.map((a) => (
             <li key={a.id} className="py-4">
               <Link
-                to={`/questions/${a.questionId}`}
+                to={routes.questions.detail(a.questionId)}
                 className="font-display text-base font-semibold leading-snug hover:text-accent"
               >
                 {a.questionTitle}

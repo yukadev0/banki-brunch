@@ -1,6 +1,7 @@
 import { LogIn, LogOut, User } from "lucide-react";
 import { Form, Link, NavLink } from "react-router";
 import { ThemeToggle } from "~/components/ui/ThemeToggle";
+import { routes } from "~/lib/routes";
 import { useUser } from "~/lib/user-context";
 import { cn } from "~/lib/utils";
 import { menuRowClass, navItems, sectionLabelClass } from "./nav";
@@ -42,7 +43,7 @@ export function SiteMenu({ onNavigate }: SiteMenuProps) {
         ))}
         <div className="px-3 pb-1 pt-2 sm:hidden">
           <Link
-            to="/questions/new"
+            to={routes.questions.new}
             onClick={onNavigate}
             className="block rounded-xs bg-fg px-3 py-2 text-center text-sm font-medium text-bg transition-colors hover:bg-accent hover:text-on-accent active:translate-y-px"
           >
@@ -57,7 +58,7 @@ export function SiteMenu({ onNavigate }: SiteMenuProps) {
         <>
           <AccountSummary user={user} />
           <NavLink
-            to="/profile"
+            to={routes.profile}
             onClick={onNavigate}
             className={({ isActive }) =>
               cn(menuRowClass, isActive && "font-medium text-accent")
@@ -71,7 +72,7 @@ export function SiteMenu({ onNavigate }: SiteMenuProps) {
             />
             <span>Profile</span>
           </NavLink>
-          <Form method="post" action="/logout">
+          <Form method="post" action={routes.logout}>
             <button type="submit" className={menuRowClass}>
               <LogOut
                 size={16}
@@ -84,7 +85,7 @@ export function SiteMenu({ onNavigate }: SiteMenuProps) {
           </Form>
         </>
       ) : (
-        <Link to="/login" onClick={onNavigate} className={menuRowClass}>
+        <Link to={routes.login} onClick={onNavigate} className={menuRowClass}>
           <LogIn
             size={16}
             strokeWidth={1.6}

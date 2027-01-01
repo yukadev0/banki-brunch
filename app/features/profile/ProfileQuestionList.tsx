@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { Badge } from "~/components/ui/Badge";
 import { formatDate } from "~/lib/http";
+import { routes } from "~/lib/routes";
 import type { ProfileData } from "~/services/profile.service";
 
 type ProfileQuestionListProps = {
@@ -17,7 +18,7 @@ export function ProfileQuestionList({ questions }: ProfileQuestionListProps) {
         <p className="mt-3 text-sm text-muted">
           You have not asked anything yet.{" "}
           <Link
-            to="/questions/new"
+            to={routes.questions.new}
             className="font-medium text-accent hover:underline"
           >
             Ask a question
@@ -28,7 +29,7 @@ export function ProfileQuestionList({ questions }: ProfileQuestionListProps) {
           {questions.map((q) => (
             <li key={q.id} className="py-4">
               <Link
-                to={`/questions/${q.id}`}
+                to={routes.questions.detail(q.id)}
                 className="font-display text-lg font-semibold leading-snug hover:text-accent"
               >
                 {q.title}

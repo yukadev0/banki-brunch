@@ -1,7 +1,9 @@
+import { routes } from "~/lib/routes";
+
 export const navItems: { to: string; label: string; end?: boolean }[] = [
-  { to: "/", label: "Questions", end: true },
-  { to: "/tags", label: "Tags" },
-  { to: "/brunch-room", label: "Brunch Room" },
+  { to: routes.home, label: "Questions", end: true },
+  { to: routes.tags.index, label: "Tags" },
+  { to: routes.brunchRoom, label: "Brunch Room" },
 ];
 
 export const menuRowClass =

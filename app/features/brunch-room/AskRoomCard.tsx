@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { Button } from "~/components/ui/Button";
 import { Textarea } from "~/components/ui/Input";
 import type { RoomCommandSender } from "~/lib/brunch-room/protocol";
+import { routes, withSearch } from "~/lib/routes";
 import { InlineFeedback } from "./RoomFeedback";
 import { useRoomCommand } from "./useRoomCommand";
 
@@ -55,7 +56,7 @@ export function AskRoomCard({ signedIn, send }: AskRoomCardProps) {
             Sign in with Discord to ask questions and leave hints.
           </p>
           <Link
-            to="/login?redirectTo=/brunch-room"
+            to={withSearch(routes.login, { redirectTo: routes.brunchRoom })}
             className="inline-flex w-full items-center justify-center rounded-xs border border-accent bg-accent px-4 py-2 text-sm font-medium text-on-accent transition-colors hover:border-accent-hover hover:bg-accent-hover"
           >
             Sign in with Discord

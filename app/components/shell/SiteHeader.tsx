@@ -1,5 +1,6 @@
 import { Menu, X } from "lucide-react";
 import { Link, NavLink } from "react-router";
+import { routes } from "~/lib/routes";
 import { cn } from "~/lib/utils";
 import { navItems } from "./nav";
 import { SearchForm } from "./SearchForm";
@@ -14,7 +15,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-20 border-b border-rule bg-bg">
       <div className="mx-auto flex h-17 max-w-290 items-center justify-between gap-4 px-5 md:gap-6">
         <Link
-          to="/"
+          to={routes.home}
           className="flex shrink-0 items-center gap-2.5"
           onClick={closeMenu}
         >
@@ -51,7 +52,7 @@ export function SiteHeader() {
           <SearchForm variant="header" />
 
           <Link
-            to="/questions/new"
+            to={routes.questions.new}
             className="hidden rounded-xs bg-fg px-3.5 py-2 text-xs font-medium text-bg transition-colors hover:bg-accent hover:text-on-accent active:translate-y-px sm:inline-block"
           >
             Ask a Question

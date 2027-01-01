@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { Button } from "~/components/ui/Button";
 import { EmptyState } from "~/components/ui/EmptyState";
 import type { RoomCommandSender } from "~/lib/brunch-room/protocol";
+import { routes, withSearch } from "~/lib/routes";
 import { RoomFeedback } from "./RoomFeedback";
 import { useRoomCommand } from "./useRoomCommand";
 
@@ -34,7 +35,7 @@ export function RoomClosedState({ signedIn, send }: RoomClosedStateProps) {
             </Button>
           ) : (
             <Link
-              to="/login?redirectTo=/brunch-room"
+              to={withSearch(routes.login, { redirectTo: routes.brunchRoom })}
               className="inline-flex items-center justify-center rounded-xs border border-accent bg-accent px-5 py-2.5 text-sm font-medium text-on-accent transition-colors hover:border-accent-hover hover:bg-accent-hover"
             >
               Sign in with Discord

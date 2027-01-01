@@ -1,5 +1,6 @@
 import { Search } from "lucide-react";
 import { Form } from "react-router";
+import { routes } from "~/lib/routes";
 
 type SearchFormProps = {
   variant: "header" | "menu";
@@ -12,7 +13,7 @@ export function SearchForm({ variant, onSubmit }: SearchFormProps) {
   return (
     <Form
       method="get"
-      action="/"
+      action={routes.home}
       role="search"
       onSubmit={onSubmit}
       className={isHeader ? "hidden lg:block" : undefined}

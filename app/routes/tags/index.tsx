@@ -4,6 +4,7 @@ import { TagCreateForm } from "~/features/tags/TagCreateForm";
 import { TagGrid } from "~/features/tags/TagGrid";
 import { getSession } from "~/lib/auth.helper";
 import { errorResponse } from "~/lib/http";
+import { routes } from "~/lib/routes";
 import { TagRepository } from "~/repositories/tag/repository";
 import { tagDeps } from "~/services/deps";
 import { createTag, deleteTag } from "~/services/tag.service";
@@ -44,7 +45,7 @@ export async function action({
       throw errorResponse(result.error);
     }
 
-    return redirect("/tags");
+    return redirect(routes.tags.index);
   }
 
   if (intent === "delete-tag") {
@@ -55,7 +56,7 @@ export async function action({
     const result = await deleteTag(tagDeps(context), session?.user ?? null, tagId);
     if (!result.ok) throw errorResponse(result.error);
 
-    return redirect("/tags");
+    return redirect(routes.tags.index);
   }
 
   throw new Response("Unknown action", { status: 400 });

@@ -1,5 +1,6 @@
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { Link, useFetcher } from "react-router";
+import { routes } from "~/lib/routes";
 import { useUser } from "~/lib/user-context";
 import { cn } from "~/lib/utils";
 import type { VoteTargetType } from "~/repositories/vote/repository";
@@ -47,13 +48,13 @@ export function VoteControl({
     form.set("targetType", targetType);
     form.set("targetId", targetId);
     form.set("value", String(value));
-    fetcher.submit(form, { method: "post", action: "/api/vote" });
+    fetcher.submit(form, { method: "post", action: routes.api.vote });
   }
 
   if (!signedIn) {
     return (
       <Link
-        to="/login"
+        to={routes.login}
         title="Sign in to vote"
         className="flex w-9 flex-col items-center rounded-xs border border-line py-1 font-mono text-xs text-muted transition-colors hover:border-accent hover:text-accent"
       >

@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { routes } from "~/lib/routes";
 import { useUser } from "~/lib/user-context";
 
 type HomeHeroProps = {
@@ -26,13 +27,13 @@ export function HomeHero({ stats }: HomeHeroProps) {
       </p>
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <Link
-          to={signedIn ? "/questions/new" : "/login"}
+          to={signedIn ? routes.questions.new : routes.login}
           className="inline-flex items-center justify-center rounded-xs border border-accent bg-accent px-5 py-2.5 text-sm font-medium text-on-accent transition-colors hover:border-accent-hover hover:bg-accent-hover"
         >
           Ask a Question
         </Link>
         <Link
-          to="/brunch-room"
+          to={routes.brunchRoom}
           className="inline-flex items-center justify-center rounded-xs border border-line bg-transparent px-5 py-2.5 text-sm font-medium text-fg transition-colors hover:border-fg"
         >
           Join Brunch Room

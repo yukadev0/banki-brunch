@@ -3,6 +3,7 @@ import { Form, Link, redirect } from "react-router";
 import { Button } from "~/components/ui/Button";
 import { QuestionFormFields } from "~/features/questions/QuestionFormFields";
 import { getSession } from "~/lib/auth.helper";
+import { routes, withSearch } from "~/lib/routes";
 import { fieldErrors, questionSchema } from "~/lib/validation";
 import { TagRepository } from "~/repositories/tag/repository";
 import { questionDeps } from "~/services/deps";
@@ -18,7 +19,7 @@ type ActionData = {
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   const session = await getSession(context, request);
-  if (!session) return redirect("/login?redirectTo=/questions/new");
+  if (!session) return redirect(withSearch(routes.login, { redirectTo: routes.questions.new }));
   const availableTags = await new TagRepository(context.db).findAll();
   return { availableTags };
 }
@@ -28,7 +29,7 @@ export async function action({
   context,
 }: Route.ActionArgs): Promise<ActionData | Response> {
   const session = await getSession(context, request);
-  if (!session) return redirect("/login");
+  if (!session) return redirect(routes.login);
 
   const form = await request.formData();
   const title = String(form.get("title") ?? "");
@@ -58,7 +59,7 @@ export async function action({
     };
   }
 
-  return redirect(`/questions/${result.value.id}`);
+  return redirect(routes.questions.detail(result.value.id));
 }
 
 export default function NewQuestion({
@@ -72,7 +73,7 @@ export default function NewQuestion({
   return (
     <div className="mx-auto max-w-2xl py-4">
       <Link
-        to="/"
+        to={routes.home}
         className="inline-flex items-center gap-1.5 font-mono text-xs text-muted underline-offset-4 hover:text-accent hover:underline"
       >
         <ArrowLeft size={14} strokeWidth={1.6} aria-hidden="true" className="shrink-0" />
@@ -96,7 +97,7 @@ export default function NewQuestion({
         <div className="flex items-center gap-4 border-t border-line pt-5">
           <Button type="submit">Publish question</Button>
           <Link
-            to="/"
+            to={routes.home}
             className="text-sm text-muted underline-offset-4 hover:text-fg hover:underline"
           >
             Cancel

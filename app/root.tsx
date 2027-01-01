@@ -15,6 +15,7 @@ import "./app.css";
 import AppShell from "./components/AppShell";
 import { user } from "./db/schemas";
 import { getSession } from "./lib/auth.helper";
+import { routes } from "./lib/routes";
 import { setTheme, THEME_INIT_SCRIPT, THEME_STORAGE_KEY } from "./lib/theme";
 import { UserProvider } from "./lib/user-context";
 
@@ -104,7 +105,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
         </h1>
         <p className="mt-3 text-sm text-muted">{details}</p>
         <a
-          href="/"
+          href={routes.home}
           className="mt-6 inline-flex items-center justify-center rounded-xs border border-accent bg-accent px-5 py-2.5 text-sm font-medium text-on-accent transition-colors hover:border-accent-hover hover:bg-accent-hover"
         >
           Back to questions

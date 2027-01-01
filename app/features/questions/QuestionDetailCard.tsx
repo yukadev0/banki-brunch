@@ -5,6 +5,7 @@ import { Permission } from "~/components/ui/Permission";
 import { VoteControl } from "~/components/VoteControl";
 import { TagLink } from "~/features/tags/TagLink";
 import { formatDate } from "~/lib/http";
+import { routes, withSearch } from "~/lib/routes";
 import type { QuestionDetail } from "~/repositories/question/types";
 
 type QuestionDetailCardProps = {
@@ -23,7 +24,7 @@ export function QuestionDetailCard({
           <TagLink
             key={name}
             name={name}
-            to={`/?tag=${encodeURIComponent(name.toLowerCase())}`}
+            to={withSearch(routes.home, { tag: name.toLowerCase() })}
           />
         ))}
         {question.solvedAnswerId && <Badge tone="success">Solved</Badge>}
@@ -57,7 +58,7 @@ export function QuestionDetailCard({
         className="mt-3 flex items-center justify-end gap-4 text-xs"
       >
         <Link
-          to={`/questions/${question.id}/edit`}
+          to={routes.questions.edit(question.id)}
           className="font-medium text-muted underline-offset-4 hover:text-accent hover:underline"
         >
           Edit

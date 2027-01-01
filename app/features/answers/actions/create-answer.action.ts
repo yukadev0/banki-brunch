@@ -1,6 +1,7 @@
 import { redirect, type AppLoadContext } from "react-router";
 import { errorResponse } from "~/lib/http";
 import type { Actor } from "~/lib/permissions";
+import { routes } from "~/lib/routes";
 import { answerSchema, fieldErrors } from "~/lib/validation";
 import { createAnswer } from "~/services/answer.service";
 import { repos } from "~/services/deps";
@@ -34,5 +35,5 @@ export async function createAnswerAction({
     body,
   );
   if (!result.ok) throw errorResponse(result.error);
-  return redirect(`/questions/${questionId}#answers`);
+  return redirect(`${routes.questions.detail(questionId)}#answers`);
 }

@@ -1,6 +1,7 @@
 import { Form } from "react-router";
 import { Button } from "~/components/ui/Button";
 import { FieldError, Input, Textarea } from "~/components/ui/Input";
+import { routes } from "~/lib/routes";
 
 type TagCreateFormProps = {
   errors: Record<string, string>;
@@ -30,7 +31,7 @@ export function TagCreateForm({ errors, values }: TagCreateFormProps) {
       <Form
         key={formKey}
         method="post"
-        action="/tags"
+        action={routes.tags.index}
         className="mt-4 space-y-4"
       >
         <input type="hidden" name="intent" value="create-tag" />

@@ -1,6 +1,7 @@
 import { LoginCard } from "~/features/auth/LoginCard";
 import { createAuth } from "~/lib/auth.server";
 import { safeRedirectPath } from "~/lib/http";
+import { routes } from "~/lib/routes";
 import type { Route } from "./+types/login";
 
 export const meta = () => [{ title: "Sign in — Banki Brunch" }];
@@ -20,7 +21,7 @@ export async function action({ request, context }: Route.ActionArgs) {
     const response = await auth.api.signInSocial({
       body: {
         provider: "discord",
-        callbackURL: safeRedirectPath(String(form.get("redirectTo") ?? "/")),
+        callbackURL: safeRedirectPath(String(form.get("redirectTo") ?? routes.home)),
       },
       asResponse: true,
     });

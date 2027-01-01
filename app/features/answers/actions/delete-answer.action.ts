@@ -1,6 +1,7 @@
 import { redirect, type AppLoadContext } from "react-router";
 import { errorResponse } from "~/lib/http";
 import type { Actor } from "~/lib/permissions";
+import { routes } from "~/lib/routes";
 import { deleteAnswer } from "~/services/answer.service";
 import { repos } from "~/services/deps";
 
@@ -24,5 +25,5 @@ export async function deleteAnswerAction({
     String(raw.answerId ?? ""),
   );
   if (!result.ok) throw errorResponse(result.error);
-  return redirect(`/questions/${questionId}#answers`);
+  return redirect(`${routes.questions.detail(questionId)}#answers`);
 }

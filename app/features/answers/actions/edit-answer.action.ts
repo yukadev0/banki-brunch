@@ -1,6 +1,7 @@
 import { redirect, type AppLoadContext } from "react-router";
 import { errorResponse } from "~/lib/http";
 import type { Actor } from "~/lib/permissions";
+import { routes } from "~/lib/routes";
 import { updateAnswer } from "~/services/answer.service";
 import { repos } from "~/services/deps";
 
@@ -25,5 +26,5 @@ export async function editAnswerAction({
     String(raw.body ?? ""),
   );
   if (!result.ok) throw errorResponse(result.error);
-  return redirect(`/questions/${questionId}#answers`);
+  return redirect(`${routes.questions.detail(questionId)}#answers`);
 }

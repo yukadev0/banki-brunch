@@ -1,6 +1,7 @@
 import { Form, Link } from "react-router";
 import { Button } from "~/components/ui/Button";
 import { FieldError, Textarea } from "~/components/ui/Input";
+import { routes, withSearch } from "~/lib/routes";
 import { useUser } from "~/lib/user-context";
 
 type AnswerFormProps = {
@@ -22,7 +23,7 @@ export function AnswerForm({
           Sign in to post an answer and join the conversation.
         </p>
         <Link
-          to={`/login?redirectTo=/questions/${questionId}`}
+          to={withSearch(routes.login, { redirectTo: routes.questions.detail(questionId) })}
           className="inline-flex items-center justify-center rounded-xs border border-accent bg-accent px-4 py-2 text-sm font-medium text-on-accent transition-colors hover:border-accent-hover hover:bg-accent-hover"
         >
           Sign in to answer

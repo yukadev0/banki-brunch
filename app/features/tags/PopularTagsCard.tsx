@@ -1,3 +1,4 @@
+import { routes, withSearch } from "~/lib/routes";
 import type { TagSummary } from "~/repositories/tag/repository";
 import { TagLink } from "./TagLink";
 
@@ -13,7 +14,7 @@ export function PopularTagsCard({ tags }: { tags: TagSummary[] }) {
             <TagLink
               key={t.id}
               name={t.name}
-              to={`/?tag=${encodeURIComponent(t.slug)}`}
+              to={withSearch(routes.home, { tag: t.slug })}
             />
           ))
         )}

@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { ConfirmDialog } from "~/components/ui/ConfirmDialog";
 import { EmptyState } from "~/components/ui/EmptyState";
 import { Permission } from "~/components/ui/Permission";
+import { routes } from "~/lib/routes";
 import type { TagSummary } from "~/repositories/tag/repository";
 
 export function TagGrid({ tags }: { tags: TagSummary[] }) {
@@ -13,7 +14,7 @@ export function TagGrid({ tags }: { tags: TagSummary[] }) {
           description="Tags appear as soon as someone asks a question with one."
           action={
             <Link
-              to="/questions/new"
+              to={routes.questions.new}
               className="inline-flex rounded-xs bg-accent px-5 py-2.5 text-sm font-medium text-on-accent hover:bg-accent-hover"
             >
               Ask a Question
@@ -30,7 +31,7 @@ export function TagGrid({ tags }: { tags: TagSummary[] }) {
         <div key={tag.id} className="border-b border-line py-5">
           <div className="flex items-baseline justify-between gap-4">
             <Link
-              to={`/tags/${tag.slug}`}
+              to={routes.tags.detail(tag.slug)}
               className="font-display text-xl font-semibold tracking-tight hover:text-accent"
             >
               <span className="font-normal text-muted">#</span>
@@ -46,7 +47,7 @@ export function TagGrid({ tags }: { tags: TagSummary[] }) {
                   title={`Delete #${tag.name}?`}
                   description="This tag will be removed from every question that uses it. The questions themselves will not be deleted. This cannot be undone."
                   preview={`#${tag.name}`}
-                  action="/tags"
+                  action={routes.tags.index}
                   fields={{ intent: "delete-tag", tagId: tag.id }}
                   triggerClassName="cursor-pointer font-mono text-xs text-muted underline-offset-4 hover:text-danger hover:underline"
                 />
@@ -55,7 +56,7 @@ export function TagGrid({ tags }: { tags: TagSummary[] }) {
           </div>
           {tag.description && (
             <Link
-              to={`/tags/${tag.slug}`}
+              to={routes.tags.detail(tag.slug)}
               className="mt-2 block text-sm leading-relaxed text-muted hover:text-fg"
             >
               {tag.description}

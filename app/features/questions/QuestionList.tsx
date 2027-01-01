@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { QuestionCard } from "~/components/QuestionCard";
 import { EmptyState } from "~/components/ui/EmptyState";
+import { routes } from "~/lib/routes";
 import { useUser } from "~/lib/user-context";
 import type { QuestionListItem } from "~/repositories/question/types";
 
@@ -14,11 +15,7 @@ type QuestionListProps = {
   };
 };
 
-export function QuestionList({
-  questions,
-  error,
-  empty,
-}: QuestionListProps) {
+export function QuestionList({ questions, error, empty }: QuestionListProps) {
   const signedIn = Boolean(useUser());
   return (
     <>
@@ -41,7 +38,7 @@ export function QuestionList({
             }
             action={
               <Link
-                to={signedIn ? "/questions/new" : "/login"}
+                to={signedIn ? routes.questions.new : routes.login}
                 className="inline-flex items-center justify-center rounded-xs border border-accent bg-accent px-5 py-2.5 text-sm font-medium text-on-accent transition-colors hover:border-accent-hover hover:bg-accent-hover"
               >
                 {empty?.actionLabel ?? "Ask the first question"}

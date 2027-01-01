@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { formatDate } from "~/lib/http";
+import { routes, withSearch } from "~/lib/routes";
 import type { QuestionListItem } from "~/repositories/question/types";
 
 export function QuestionCard({ question }: { question: QuestionListItem }) {
@@ -9,7 +10,7 @@ export function QuestionCard({ question }: { question: QuestionListItem }) {
         {question.tags.map((name) => (
           <Link
             key={name}
-            to={`/?tag=${encodeURIComponent(name.toLowerCase())}`}
+            to={withSearch(routes.home, { tag: name.toLowerCase() })}
             className="underline-offset-4 hover:text-accent hover:underline"
           >
             #{name}
@@ -25,7 +26,7 @@ export function QuestionCard({ question }: { question: QuestionListItem }) {
 
       <h3 className="mt-2 font-display text-xl font-semibold leading-snug tracking-[-0.01em] sm:text-[22px]">
         <Link
-          to={`/questions/${question.id}`}
+          to={routes.questions.detail(question.id)}
           className="underline-offset-4 transition-colors hover:text-accent hover:underline"
         >
           {question.title}
