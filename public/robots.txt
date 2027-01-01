@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /login
+Disallow: /logout
+Disallow: /questions/new
+
+Sitemap: https://banki-brunch.yusufcankaya21.workers.dev/sitemap.xml

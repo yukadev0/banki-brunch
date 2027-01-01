@@ -31,5 +31,6 @@ export default [
     route("auth/*", "routes/api/auth.$.tsx"),
   ]),
 
+  route("sitemap.xml", "routes/sitemap.xml.tsx"),
   route("*", "routes/not-found.tsx"),
 ] satisfies RouteConfig;

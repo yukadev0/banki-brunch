@@ -36,7 +36,7 @@ function trackLoaderHits(page: Page): string[] {
   return hits;
 }
 
-test("public browsing, theme switcher and Discord-only sign-in", async ({ page }) => {
+test("public browsing, theme switcher and Discord-only sign-in", async ({ page, request }) => {
   await page.goto("/");
   await expect(page).toHaveTitle(/Banki Brunch/);
   await expect(
@@ -95,6 +95,15 @@ test("public browsing, theme switcher and Discord-only sign-in", async ({ page }
   expect(authorizeUrl).toContain("https://discord.com/api/oauth2/authorize");
   expect(authorizeUrl).toContain("prompt=consent");
   expect(authorizeUrl).toContain("callback%2Fdiscord");
+
+  const robots = await request.get("/robots.txt");
+  expect(robots.status()).toBe(200);
+  expect(await robots.text()).toContain("Sitemap:");
+
+  const sitemap = await request.get("/sitemap.xml");
+  expect(sitemap.status()).toBe(200);
+  expect(sitemap.headers()["content-type"]).toContain("application/xml");
+  expect(await sitemap.text()).toContain("<urlset");
 
   await page.goto("/profile");
   await expect(page.getByText("Page not found").first()).toBeVisible();

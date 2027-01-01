@@ -294,6 +294,16 @@ export class QuestionRepository {
     return rows.map((row) => row.id);
   }
 
+  async findSitemapEntries(
+    limit = 50_000,
+  ): Promise<{ id: string; updatedAt: Date }[]> {
+    return this.db
+      .select({ id: question.id, updatedAt: question.updatedAt })
+      .from(question)
+      .orderBy(desc(question.createdAt))
+      .limit(limit);
+  }
+
   async getStats(): Promise<{ questions: number; answers: number; solved: number }> {
     const [questionRows, answerRows, solvedRows] = await this.db.batch([
       this.db.select({ total: sql<number>`count(*)` }).from(question),

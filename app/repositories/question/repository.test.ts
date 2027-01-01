@@ -11,6 +11,7 @@ import { AppError } from "~/lib/result";
 import { AnswerRepository } from "~/repositories/answer/repository";
 import { QuestionRepository } from "~/repositories/question/repository";
 import { TagRepository } from "~/repositories/tag/repository";
+import { UserRepository } from "~/repositories/user/repository";
 
 type QueryMethod = "run" | "all" | "values" | "get";
 type BuiltQuery = { sql: string; params: unknown[]; method: QueryMethod };
@@ -114,12 +115,14 @@ describe("question and answer repositories (sqlite)", () => {
   let questions: QuestionRepository;
   let answers: AnswerRepository;
   let tags: TagRepository;
+  let users: UserRepository;
 
   beforeEach(async () => {
     t = createTestDb();
     questions = new QuestionRepository(t.db);
     answers = new AnswerRepository(t.db);
     tags = new TagRepository(t.db);
+    users = new UserRepository(t.db);
     await seedUser(t, "u1");
     await seedUser(t, "u2");
     await seedTag(t, "react");
@@ -323,6 +326,41 @@ describe("question and answer repositories (sqlite)", () => {
     answerRows = await answers.findByQuestionId(qId);
     expect(detail?.solvedAnswerId).toBeNull();
     expect(answerRows.every((a) => !a.isAccepted)).toBe(true);
+  });
+
+  it("loads user profile records and sitemap question entries newest-first", async () => {
+    expect(await users.findById("u1")).toEqual({
+      id: "u1",
+      name: "User u1",
+      email: "u1@example.com",
+      image: null,
+      createdAt: expect.any(Date),
+    });
+    expect(await users.findById("missing")).toBeNull();
+
+    const base = Date.UTC(2026, 0, 1);
+    await t.db.insert(question).values([
+      {
+        id: "q-old",
+        authorId: "u1",
+        title: "Old",
+        body: "B",
+        createdAt: new Date(base),
+        updatedAt: new Date(base + 1_000),
+      },
+      {
+        id: "q-new",
+        authorId: "u1",
+        title: "New",
+        body: "B",
+        createdAt: new Date(base + 60_000),
+        updatedAt: new Date(base + 120_000),
+      },
+    ]);
+
+    const entries = await questions.findSitemapEntries();
+    expect(entries.map((e) => e.id)).toEqual(["q-new", "q-old"]);
+    expect(await questions.findSitemapEntries(1)).toHaveLength(1);
   });
 
   it("deletes a tag and its question links atomically", async () => {
