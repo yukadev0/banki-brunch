@@ -19,7 +19,10 @@ export const routes = {
   login: href("/login"),
   logout: href("/logout"),
   brunchRoom: href("/brunch-room"),
-  profile: href("/profile"),
+
+  users: {
+    detail: (id: string) => href("/users/:id", { id }),
+  },
 
   questions: {
     new: href("/questions/new"),

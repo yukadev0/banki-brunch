@@ -6,24 +6,29 @@ import type { ProfileData } from "~/services/profile.service";
 
 type ProfileQuestionListProps = {
   questions: ProfileData["questions"];
+  isOwn?: boolean;
 };
 
-export function ProfileQuestionList({ questions }: ProfileQuestionListProps) {
+export function ProfileQuestionList({ questions, isOwn = true }: ProfileQuestionListProps) {
   return (
     <section aria-labelledby="my-questions" className="border-t-2 border-rule pt-4">
       <h2 id="my-questions" className="font-display text-xl font-semibold">
-        Your questions
+        {isOwn ? "Your questions" : "Questions"}
       </h2>
       {questions.length === 0 ? (
-        <p className="mt-3 text-sm text-muted">
-          You have not asked anything yet.{" "}
-          <Link
-            to={routes.questions.new}
-            className="font-medium text-accent hover:underline"
-          >
-            Ask a question
-          </Link>
-        </p>
+        isOwn ? (
+          <p className="mt-3 text-sm text-muted">
+            You have not asked anything yet.{" "}
+            <Link
+              to={routes.questions.new}
+              className="font-medium text-accent hover:underline"
+            >
+              Ask a question
+            </Link>
+          </p>
+        ) : (
+          <p className="mt-3 text-sm text-muted">No questions yet.</p>
+        )
       ) : (
         <ul className="mt-4 divide-y divide-line border-b border-line">
           {questions.map((q) => (

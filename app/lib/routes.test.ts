@@ -6,7 +6,7 @@ describe("routes", () => {
     expect(routes.home).toBe("/");
     expect(routes.login).toBe("/login");
     expect(routes.logout).toBe("/logout");
-    expect(routes.profile).toBe("/profile");
+    expect(routes.users.detail("u1")).toBe("/users/u1");
     expect(routes.brunchRoom).toBe("/brunch-room");
     expect(routes.questions.new).toBe("/questions/new");
     expect(routes.questions.detail("abc 123")).toBe("/questions/abc 123");

@@ -1,3 +1,5 @@
+import { Link } from "react-router";
+import { routes } from "~/lib/routes";
 import type { QuestionDetail } from "~/repositories/question/types";
 
 export function QuestionMetaPanel({ question }: { question: QuestionDetail }) {
@@ -13,7 +15,14 @@ export function QuestionMetaPanel({ question }: { question: QuestionDetail }) {
         <dl className="mt-4 divide-y divide-line text-xs">
           <div className="flex justify-between gap-2 py-2.5">
             <dt className="text-muted">Author</dt>
-            <dd className="font-medium text-fg">{question.authorName}</dd>
+            <dd className="font-medium text-fg">
+              <Link
+                to={routes.users.detail(question.authorId)}
+                className="underline-offset-4 hover:text-accent hover:underline"
+              >
+                {question.authorName}
+              </Link>
+            </dd>
           </div>
           <div className="flex justify-between gap-2 py-2.5">
             <dt className="text-muted">Answers</dt>

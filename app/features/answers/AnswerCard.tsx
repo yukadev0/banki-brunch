@@ -1,9 +1,10 @@
-import { Form } from "react-router";
+import { Form, Link } from "react-router";
 import { Badge } from "~/components/ui/Badge";
 import { ConfirmDialog } from "~/components/ui/ConfirmDialog";
 import { Permission } from "~/components/ui/Permission";
 import { VoteControl } from "~/components/VoteControl";
 import { formatDate } from "~/lib/http";
+import { routes } from "~/lib/routes";
 import { cn } from "~/lib/utils";
 import type { AnswerListItem } from "~/repositories/answer/repository";
 
@@ -32,7 +33,12 @@ export function AnswerCard({ answer, questionAuthorId }: AnswerCardProps) {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted">
-              <strong className="font-medium text-fg">{answer.authorName}</strong>
+              <Link
+                to={routes.users.detail(answer.authorId)}
+                className="font-medium text-fg underline-offset-4 hover:text-accent hover:underline"
+              >
+                {answer.authorName}
+              </Link>
               <span className="font-mono text-[11px]">{formatDate(answer.createdAt)}</span>
               {answer.isAccepted && <Badge tone="success">Accepted answer</Badge>}
             </div>

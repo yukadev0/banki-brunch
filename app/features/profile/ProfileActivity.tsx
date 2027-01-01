@@ -5,11 +5,12 @@ import { ProfileQuestionList } from "./ProfileQuestionList";
 export function ProfileActivity({
   questions,
   answers,
-}: Pick<ProfileData, "questions" | "answers">) {
+  isOwn = true,
+}: Pick<ProfileData, "questions" | "answers"> & { isOwn?: boolean }) {
   return (
     <div className="grid gap-10 lg:grid-cols-2">
-      <ProfileQuestionList questions={questions} />
-      <ProfileAnswerList answers={answers} />
+      <ProfileQuestionList questions={questions} isOwn={isOwn} />
+      <ProfileAnswerList answers={answers} isOwn={isOwn} />
     </div>
   );
 }

@@ -1,4 +1,3 @@
-import { assertSignedIn, type Actor } from "~/lib/permissions";
 import { AppError, err, ok, type Result } from "~/lib/result";
 import type { ProfileAnswer, AnswerRepository } from "~/repositories/answer/repository";
 import type { QuestionRepository } from "~/repositories/question/repository";
@@ -22,13 +21,12 @@ export type ProfileServiceDeps = {
 
 export async function getProfile(
   deps: ProfileServiceDeps,
-  actor: Actor | null | undefined,
+  targetUserId: string,
 ): Promise<Result<ProfileData>> {
   try {
-    assertSignedIn(actor);
     const [questions, answers] = await Promise.all([
-      deps.questions.findMany({ authorId: actor.id }),
-      deps.answers.findByAuthorId(actor.id),
+      deps.questions.findMany({ authorId: targetUserId }),
+      deps.answers.findByAuthorId(targetUserId),
     ]);
     return ok({
       questions,

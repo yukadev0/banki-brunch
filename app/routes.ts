@@ -9,9 +9,10 @@ export default [
   index("routes/home.tsx"),
 
   route("brunch-room", "routes/brunch-room.tsx"),
-  route("profile", "routes/profile.tsx"),
   route("login", "routes/login.tsx"),
   route("logout", "routes/logout.tsx"),
+
+  route("users/:id", "routes/users/$id.tsx"),
 
   ...prefix("questions", [
     route("new", "routes/questions/new.tsx"),

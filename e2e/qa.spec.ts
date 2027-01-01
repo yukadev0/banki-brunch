@@ -96,6 +96,8 @@ test("public browsing, theme switcher and Discord-only sign-in", async ({ page }
   expect(authorizeUrl).toContain("prompt=consent");
   expect(authorizeUrl).toContain("callback%2Fdiscord");
 
+  await page.goto("/profile");
+  await expect(page.getByText("Page not found").first()).toBeVisible();
   await page.goto("/this-page-does-not-exist");
   await expect(page.getByText("Page not found").first()).toBeVisible();
 });
@@ -144,9 +146,21 @@ test.describe("signed in as E2E Alice", () => {
     await expect(page.getByText("Accepted answer")).toBeVisible();
     await expect(page.getByText("Solved", { exact: true }).first()).toBeVisible();
 
-    await page.goto("/profile");
+    await page.goto(`/users/${E2E_ALICE}`);
     await expect(page.getByRole("heading", { name: "E2E Alice" })).toBeVisible();
+    await expect(
+      page.getByText(`${E2E_ALICE}@discord.placeholder.invalid`),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
     await expect(page.getByRole("link", { name: title })).toBeVisible();
+
+    await bob.goto(`/users/${E2E_ALICE}`);
+    await expect(bob.getByRole("heading", { name: "E2E Alice" })).toBeVisible();
+    await expect(bob.getByRole("link", { name: title })).toBeVisible();
+    await expect(
+      bob.getByText(`${E2E_ALICE}@discord.placeholder.invalid`),
+    ).toHaveCount(0);
+    await expect(bob.getByRole("button", { name: "Sign out" })).toHaveCount(0);
 
     await bobContext.close();
   });
@@ -469,7 +483,7 @@ test.describe("signed in as E2E Alice", () => {
     ).toBeVisible();
 
     await menu.getByRole("link", { name: "Profile", exact: true }).click();
-    await expect(page).toHaveURL(/\/profile$/);
+    await expect(page).toHaveURL(new RegExp(`/users/${E2E_ALICE}$`));
     await expect(menu).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "E2E Alice" })).toBeVisible();
   });

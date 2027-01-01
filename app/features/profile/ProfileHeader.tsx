@@ -1,14 +1,17 @@
 import { SignOutButton } from "~/features/auth/SignOutButton";
+import { formatDate } from "~/lib/http";
 
 type ProfileHeaderProps = {
   user: {
     name: string;
-    email: string;
+    email?: string | null;
     image?: string | null;
+    createdAt: Date;
   };
+  isOwn: boolean;
 };
 
-export function ProfileHeader({ user }: ProfileHeaderProps) {
+export function ProfileHeader({ user, isOwn }: ProfileHeaderProps) {
   return (
     <section className="flex flex-wrap items-end justify-between gap-5 border-b border-rule pb-7">
       <div className="flex items-center gap-4">
@@ -26,15 +29,21 @@ export function ProfileHeader({ user }: ProfileHeaderProps) {
         )}
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
-            Your workspace
+            {isOwn ? "Your workspace" : "Community member"}
           </p>
           <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight">
             {user.name}
           </h1>
-          <p className="mt-0.5 font-mono text-xs text-muted">{user.email}</p>
+          {isOwn && user.email ? (
+            <p className="mt-0.5 font-mono text-xs text-muted">{user.email}</p>
+          ) : (
+            <p className="mt-0.5 font-mono text-xs text-muted">
+              Joined {formatDate(user.createdAt)}
+            </p>
+          )}
         </div>
       </div>
-      <SignOutButton />
+      {isOwn && <SignOutButton />}
     </section>
   );
 }

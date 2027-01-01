@@ -6,17 +6,18 @@ import type { ProfileData } from "~/services/profile.service";
 
 type ProfileAnswerListProps = {
   answers: ProfileData["answers"];
+  isOwn?: boolean;
 };
 
-export function ProfileAnswerList({ answers }: ProfileAnswerListProps) {
+export function ProfileAnswerList({ answers, isOwn = true }: ProfileAnswerListProps) {
   return (
     <section aria-labelledby="my-answers" className="border-t-2 border-rule pt-4">
       <h2 id="my-answers" className="font-display text-xl font-semibold">
-        Your answers
+        {isOwn ? "Your answers" : "Answers"}
       </h2>
       {answers.length === 0 ? (
         <p className="mt-3 text-sm text-muted">
-          You have not answered any questions yet.
+          {isOwn ? "You have not answered any questions yet." : "No answers yet."}
         </p>
       ) : (
         <ul className="mt-4 divide-y divide-line border-b border-line">

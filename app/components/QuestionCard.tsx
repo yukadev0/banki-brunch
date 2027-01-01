@@ -39,7 +39,13 @@ export function QuestionCard({ question }: { question: QuestionListItem }) {
 
       <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
         <p>
-          Asked by <span className="font-medium text-fg">{question.authorName}</span>
+          Asked by{" "}
+          <Link
+            to={routes.users.detail(question.authorId)}
+            className="font-medium text-fg underline-offset-4 hover:text-accent hover:underline"
+          >
+            {question.authorName}
+          </Link>
           {" · "}
           {formatDate(question.createdAt)}
         </p>

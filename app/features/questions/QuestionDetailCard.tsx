@@ -34,7 +34,13 @@ export function QuestionDetailCard({
         {question.title}
       </h1>
       <p className="mt-3 text-xs text-muted">
-        Asked by <strong className="font-medium text-fg">{question.authorName}</strong>
+        Asked by{" "}
+        <Link
+          to={routes.users.detail(question.authorId)}
+          className="font-medium text-fg underline-offset-4 hover:text-accent hover:underline"
+        >
+          {question.authorName}
+        </Link>
         {" · "}
         {formatDate(question.createdAt)}
       </p>

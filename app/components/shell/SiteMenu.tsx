@@ -58,7 +58,7 @@ export function SiteMenu({ onNavigate }: SiteMenuProps) {
         <>
           <AccountSummary user={user} />
           <NavLink
-            to={routes.profile}
+            to={routes.users.detail(user.id)}
             onClick={onNavigate}
             className={({ isActive }) =>
               cn(menuRowClass, isActive && "font-medium text-accent")
