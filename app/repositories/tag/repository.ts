@@ -54,8 +54,10 @@ export class TagRepository {
   }
 
   async deleteById(id: string): Promise<void> {
-    await this.db.delete(questionTag).where(eq(questionTag.tagId, id));
-    await this.db.delete(tag).where(eq(tag.id, id));
+    await this.db.batch([
+      this.db.delete(questionTag).where(eq(questionTag.tagId, id)),
+      this.db.delete(tag).where(eq(tag.id, id)),
+    ]);
   }
 
   async findBySlug(slug: string): Promise<TagSummary | null> {

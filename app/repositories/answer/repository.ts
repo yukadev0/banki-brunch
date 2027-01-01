@@ -1,6 +1,6 @@
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { Database } from "~/db/client";
-import { answer, question, user } from "~/db/schemas";
+import { answer, question, user, vote } from "~/db/schemas";
 
 export type AnswerListItem = typeof answer.$inferSelect & {
   authorName: string;
@@ -90,7 +90,12 @@ export class AnswerRepository {
   }
 
   async delete(id: string): Promise<void> {
-    await this.db.delete(answer).where(eq(answer.id, id));
+    await this.db.batch([
+      this.db
+        .delete(vote)
+        .where(and(eq(vote.targetType, "answer"), eq(vote.targetId, id))),
+      this.db.delete(answer).where(eq(answer.id, id)),
+    ]);
   }
 
   async setAccepted(id: string, accepted: boolean): Promise<void> {

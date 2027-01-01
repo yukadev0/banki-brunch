@@ -32,3 +32,18 @@ export type ListQuestionsOptions = {
   tagSlug?: string;
   authorId?: string;
 };
+
+export type ListQuestionPageOptions = ListQuestionsOptions & {
+  page?: number;
+  pageSize?: number;
+};
+
+export const QUESTIONS_PAGE_SIZE = 10;
+
+export type QuestionPage = {
+  items: QuestionListItem[];
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+};
